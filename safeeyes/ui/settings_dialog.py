@@ -683,6 +683,7 @@ class PluginItem(Gtk.Box):
         self.on_properties = on_properties
         self.on_plugin_enabled_changed = on_plugin_enabled_changed
         self.plugin_config = plugin_config
+        self.locked = plugin_config.get("locked", False)
 
         self.lbl_plugin_name.set_label(_(plugin_config["meta"]["name"]))
         self.switch_enable.set_active(plugin_config["enabled"])
@@ -703,20 +704,28 @@ class PluginItem(Gtk.Box):
             if plugin_config["enabled"]:
                 self.btn_disable_errored.set_visible(True)
         else:
-            self.lbl_plugin_description.set_label(
-                _(plugin_config["meta"]["description"])
-            )
-            if plugin_config["settings"]:
+            description = _(plugin_config["meta"]["description"])
+            if self.locked:
+                description += " " + _(
+                    "This plugin is managed automatically for the current desktop environment."
+                )
+            self.lbl_plugin_description.set_label(description)
+            if plugin_config["settings"] and not self.locked:
                 self.btn_properties.set_sensitive(True)
             else:
                 self.btn_properties.set_sensitive(False)
+            if self.locked:
+                self.switch_enable.set_sensitive(False)
 
         if plugin_config["icon"]:
             self.img_plugin_icon.set_from_file(plugin_config["icon"])
 
     @Gtk.Template.Callback()
     def on_switch_enable_activated(self, switch, _pspec) -> None:
-        self.on_plugin_enabled_changed(self.switch_enable.get_active())
+        # The switch of a locked plugin shows the state forced by the current
+        # environment, which must not overwrite the user's saved choice.
+        if not self.locked:
+            self.on_plugin_enabled_changed(self.switch_enable.get_active())
 
     @Gtk.Template.Callback()
     def on_disable_errored(self, button) -> None:
