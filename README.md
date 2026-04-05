@@ -204,6 +204,7 @@ This method has the same caveats about icons/window icons as running from source
 - Middle-click the tray icon to start a short break
 - Command-line arguments to control the running instance
 - Customizable using plug-ins
+- Compatible with mobile-centric environments such as Phosh and Plasma Moblie
 
 ## Third-party Plugins
 
