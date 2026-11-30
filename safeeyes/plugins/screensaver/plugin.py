@@ -61,7 +61,6 @@ def __lock_screen_command() -> typing.Union[list[str], typing.Callable[[], None]
     """
     desktop_session = os.environ.get("DESKTOP_SESSION")
     current_desktop = os.environ.get("XDG_CURRENT_DESKTOP")
-    # Plasma sometimes leaves DESKTOP_SESSION unset and only exports these.
     kde_full_session = os.environ.get("KDE_FULL_SESSION") == "true"
     current_desktop_is_kde = (
         current_desktop is not None and "kde" in current_desktop.lower()
@@ -152,17 +151,11 @@ def __lock_screen_later():
 
 
 def __lock_screen_now() -> None:
-    """Lock the screen, after releasing Safe Eyes' X11 keyboard grab.
-
-    Skips locking if the keyboard grab cannot be released. Restores the
-    keyboard grab afterwards if the break is still on screen.
-    """
     global lock_screen_command
 
     if lock_screen_command is None:
         return
 
-    # kscreenlocker needs its own X11 grab. Release ours before asking it to lock.
     if context is not None and not context.api.release_keyboard():
         logging.error(
             "Skipping screen lock because the X11 keyboard grab could not be released"
