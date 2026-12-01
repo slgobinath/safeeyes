@@ -64,8 +64,8 @@ class API:
     def take_break(self, break_type: typing.Optional[BreakType] = None) -> None:
         utility.execute_main_thread(self._application.take_break, break_type)
 
-    def release_keyboard(self) -> bool:
-        return self._application.break_screen.release_keyboard()
+    def release_keyboard(self) -> None:
+        self._application.break_screen.release_keyboard()
 
     def restore_keyboard(self) -> None:
         self._application.break_screen.restore_keyboard()

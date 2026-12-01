@@ -72,8 +72,6 @@ class BreakScreen:
         self.show_postpone_button = False
         self._keyboard_lock_thread: typing.Optional[threading.Thread] = None
         self._keyboard_release_event = threading.Event()
-        self._keyboard_grab_held = False
-        self._keyboard_release_error: typing.Optional[BaseException] = None
         self.keyboard_regrab_delay = 5.0
         self.keyboard_regrab_interval = 1.0
 
@@ -112,11 +110,7 @@ class BreakScreen:
     def skip_break(self) -> None:
         """Skip the break from the break screen."""
         logging.info("User skipped the break")
-        if not self.release_keyboard():
-            logging.error(
-                "Aborting skip because the X11 keyboard grab could not be released"
-            )
-            return
+        self.release_keyboard()
         # Must call on_skipped before close to lock screen before closing the break
         # screen
         self.on_skipped()
@@ -125,11 +119,7 @@ class BreakScreen:
     def postpone_break(self) -> None:
         """Postpone the break from the break screen."""
         logging.info("User postponed the break")
-        if not self.release_keyboard():
-            logging.error(
-                "Aborting postpone because the X11 keyboard grab could not be released"
-            )
-            return
+        self.release_keyboard()
         self.on_postponed()
         self.close()
 
@@ -164,10 +154,7 @@ class BreakScreen:
         windows.
         """
         logging.info("Close the break screen(s)")
-        if not self.release_keyboard():
-            logging.error(
-                "Closing break screen despite failing to release the X11 keyboard grab"
-            )
+        self.release_keyboard()
 
         # Destroy other windows if exists
         self.__destroy_all_screens()
@@ -313,72 +300,19 @@ class BreakScreen:
 
         self.x11_display.sync()
 
-    def release_keyboard(self) -> bool:
-        """Release the X11 keyboard grab. Returns False if it is still held."""
+    def release_keyboard(self) -> None:
+        """Release the X11 keyboard grab and wait until it is released."""
         if self.context.is_wayland:
-            return True
+            return
 
         self._keyboard_release_event.set()
         thread = self._keyboard_lock_thread
-        if thread is threading.current_thread():
-            return not self._keyboard_grab_held
-
-        if thread is not None:
-            logging.info("Unlock the keyboard")
-            thread.join()
-
-        if self._keyboard_grab_held:
-            logging.error(
-                "X11 keyboard grab is still held (%s); retrying unlock",
-                self._keyboard_release_error,
-            )
-            self.__ungrab_keyboard_x11()
-        if self._keyboard_grab_held:
-            self.__reset_x11_display_for_release()
-        if self._keyboard_grab_held:
-            logging.error(
-                "Failed to release the X11 keyboard grab; keeping lock thread %r: %s",
-                self._keyboard_lock_thread,
-                self._keyboard_release_error,
-            )
-            return False
-
-        if self._keyboard_lock_thread is thread:
-            self._keyboard_lock_thread = None
-        return True
-
-    def __reset_x11_display_for_release(self) -> None:
-        x11_display = self.x11_display
-        if x11_display is None:
+        if thread is None or thread is threading.current_thread():
             return
 
-        import Xlib.display
-        import Xlib.error
-
-        logging.error(
-            "Closing X11 display connection as a last resort to drop the keyboard grab"
-        )
-        try:
-            x11_display.close()
-        except Xlib.error.ConnectionClosedError:
-            logging.exception(
-                "X11 display connection already closed while releasing keyboard grab"
-            )
-        except Exception as exc:
-            self._keyboard_release_error = exc
-            logging.exception(
-                "Failed to close X11 display connection while releasing keyboard grab"
-            )
-            return
-
-        self.x11_display = None
-        self._keyboard_grab_held = False
-        self._keyboard_release_error = None
-
-        try:
-            self.x11_display = Xlib.display.Display()
-        except Exception:
-            logging.exception("Failed to reopen X11 display connection")
+        logging.info("Unlock the keyboard")
+        thread.join()
+        self._keyboard_lock_thread = None
 
     def restore_keyboard(self) -> None:
         if self.context.is_wayland or not self.windows:
@@ -387,11 +321,6 @@ class BreakScreen:
         self.__start_keyboard_lock_x11(wait_for_grab=True)
 
     def __start_keyboard_lock_x11(self, wait_for_grab: bool = False) -> None:
-        if self._keyboard_grab_held:
-            logging.error(
-                "X11 keyboard grab is still held; keeping the existing lock thread"
-            )
-            return
         if (
             self._keyboard_lock_thread is not None
             and self._keyboard_lock_thread.is_alive()
@@ -428,30 +357,20 @@ class BreakScreen:
         # Grab the keyboard
         root = x11_display.screen().root
         root.change_attributes(event_mask=X.KeyPressMask | X.KeyReleaseMask)
-        self._keyboard_release_error = None
-        try:
-            if wait_for_grab:
-                while True:
-                    self._keyboard_grab_held = True
-                    status = root.grab_keyboard(
-                        True, X.GrabModeAsync, X.GrabModeAsync, X.CurrentTime
-                    )
-                    if status == X.GrabSuccess:
-                        break
-                    self._keyboard_grab_held = False
-                    logging.debug(
-                        "X11 keyboard grab not available yet (status=%s); retrying",
-                        status,
-                    )
-                    if self._keyboard_release_event.wait(self.keyboard_regrab_interval):
-                        return
-            else:
-                self._keyboard_grab_held = True
+        if wait_for_grab:
+            while (
                 root.grab_keyboard(
                     True, X.GrabModeAsync, X.GrabModeAsync, X.CurrentTime
                 )
-            x11_display.flush()
+                != X.GrabSuccess
+            ):
+                if self._keyboard_release_event.wait(self.keyboard_regrab_interval):
+                    return
+        else:
+            root.grab_keyboard(True, X.GrabModeAsync, X.GrabModeAsync, X.CurrentTime)
+        x11_display.flush()
 
+        try:
             # Consume keyboard events
             while not self._keyboard_release_event.is_set():
                 if x11_display.pending_events() > 0:
@@ -473,39 +392,8 @@ class BreakScreen:
                 else:
                     self._keyboard_release_event.wait(1)
         finally:
-            if self._keyboard_grab_held:
-                self.__ungrab_keyboard_x11()
-
-    def __ungrab_keyboard_x11(self) -> None:
-        x11_display = self.x11_display
-        if x11_display is None:
-            error = RuntimeError(
-                "X11 display is missing; keyboard grab may still be held"
-            )
-            self._keyboard_release_error = error
-            logging.error("%s", error)
-            return
-
-        from Xlib import X
-
-        failures: list[BaseException] = []
-        try:
             x11_display.ungrab_keyboard(X.CurrentTime)
-        except Exception as exc:
-            failures.append(exc)
-            logging.exception("Failed to ungrab the X11 keyboard")
-        try:
             x11_display.sync()
-        except Exception as exc:
-            failures.append(exc)
-            logging.exception("Failed to sync the X11 keyboard ungrab")
-
-        if failures:
-            self._keyboard_release_error = failures[0]
-            return
-
-        self._keyboard_grab_held = False
-        self._keyboard_release_error = None
 
     def on_key_pressed_wayland(
         self, event_controller_key, keyval, keycode, state

@@ -156,11 +156,8 @@ def __lock_screen_now() -> None:
     if lock_screen_command is None:
         return
 
-    if context is not None and not context.api.release_keyboard():
-        logging.error(
-            "Skipping screen lock because the X11 keyboard grab could not be released"
-        )
-        return
+    if context is not None:
+        context.api.release_keyboard()
 
     try:
         if isinstance(lock_screen_command, list):
