@@ -55,6 +55,12 @@
     <url type="vcs-browser">https://github.com/slgobinath/safeeyes</url>
 
     <releases>
+        <release version="3.7.0" date="2026-12-03">
+            <url>https://github.com/slgobinath/safeeyes/releases/tag/v3.7.0</url>
+            <description>
+                <p>lockscreen behavior bugfix in KDE and GNOME (#914 and #855)</p>
+            </description>
+        </release>
         <release version="3.6.3" date="2026-11-26">
             <url>https://github.com/slgobinath/safeeyes/releases/tag/v3.6.3</url>
             <description>
