@@ -38,6 +38,15 @@ from gi.repository import Gtk
 BREAK_SCREEN_GLADE = os.path.join(utility.BIN_DIRECTORY, "glade/break_screen.glade")
 
 
+def _get_break_screen_rendering_settings(
+    desktop: str, fade_in_enabled: bool
+) -> tuple[float, bool]:
+    if desktop == "kde":
+        return 1.0, False
+
+    return 1.0, fade_in_enabled
+
+
 class BreakScreen:
     """The fullscreen windows which prevent users from using the computer.
 
@@ -220,8 +229,10 @@ class BreakScreen:
 
             self.windows.append(window)
 
-            target_opacity = 0.9 if self.context.desktop == "kde" else 1.0
-            window.configure_opacity(target_opacity, self.fade_in_break_screen)
+            target_opacity, fade_in_enabled = _get_break_screen_rendering_settings(
+                self.context.desktop, self.fade_in_break_screen
+            )
+            window.configure_opacity(target_opacity, fade_in_enabled)
 
             window.present()
 
@@ -245,7 +256,7 @@ class BreakScreen:
                 if surface is not None:
                     typing.cast(Gdk.Toplevel, surface).inhibit_system_shortcuts(None)
 
-            if self.fade_in_break_screen:
+            if fade_in_enabled:
                 window.start_fade_in()
 
             i = i + 1
