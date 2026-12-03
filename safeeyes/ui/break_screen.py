@@ -19,7 +19,7 @@
 
 import logging
 import os
-import time
+import threading
 import typing
 
 import gi
@@ -70,6 +70,10 @@ class BreakScreen:
         self.windows = []
         self.show_skip_button = False
         self.show_postpone_button = False
+        self._keyboard_lock_thread: typing.Optional[threading.Thread] = None
+        self._keyboard_release_event = threading.Event()
+        self.keyboard_regrab_delay = 5.0
+        self.keyboard_regrab_interval = 1.0
 
         if not self.context.is_wayland:
             import Xlib.display
@@ -106,6 +110,7 @@ class BreakScreen:
     def skip_break(self) -> None:
         """Skip the break from the break screen."""
         logging.info("User skipped the break")
+        self.release_keyboard()
         # Must call on_skipped before close to lock screen before closing the break
         # screen
         self.on_skipped()
@@ -114,6 +119,7 @@ class BreakScreen:
     def postpone_break(self) -> None:
         """Postpone the break from the break screen."""
         logging.info("User postponed the break")
+        self.release_keyboard()
         self.on_postponed()
         self.close()
 
@@ -148,8 +154,7 @@ class BreakScreen:
         windows.
         """
         logging.info("Close the break screen(s)")
-        if not self.context.is_wayland:
-            self.__release_keyboard_x11()
+        self.release_keyboard()
 
         # Destroy other windows if exists
         self.__destroy_all_screens()
@@ -164,7 +169,7 @@ class BreakScreen:
         """Show an empty break screen on all screens."""
         # Lock the keyboard
         if not self.context.is_wayland:
-            utility.start_thread(self.__lock_keyboard_x11)
+            self.__start_keyboard_lock_x11()
 
         display = Gdk.Display.get_default()
 
@@ -295,48 +300,100 @@ class BreakScreen:
 
         self.x11_display.sync()
 
-    def __lock_keyboard_x11(self) -> None:
+    def release_keyboard(self) -> None:
+        """Release the X11 keyboard grab and wait until it is released."""
+        if self.context.is_wayland:
+            return
+
+        self._keyboard_release_event.set()
+        thread = self._keyboard_lock_thread
+        if thread is None or thread is threading.current_thread():
+            return
+
+        logging.info("Unlock the keyboard")
+        thread.join()
+        self._keyboard_lock_thread = None
+
+    def restore_keyboard(self) -> None:
+        if self.context.is_wayland or not self.windows:
+            return
+
+        self.__start_keyboard_lock_x11(wait_for_grab=True)
+
+    def __start_keyboard_lock_x11(self, wait_for_grab: bool = False) -> None:
+        if (
+            self._keyboard_lock_thread is not None
+            and self._keyboard_lock_thread.is_alive()
+        ):
+            return
+
+        self._keyboard_release_event.clear()
+        thread = threading.Thread(
+            target=self.__lock_keyboard_x11,
+            kwargs={"wait_for_grab": wait_for_grab},
+            name="WorkThread BreakScreen.__lock_keyboard_x11",
+            daemon=False,
+        )
+        self._keyboard_lock_thread = thread
+        thread.start()
+
+    def __lock_keyboard_x11(self, wait_for_grab: bool = False) -> None:
         """Lock the keyboard to prevent the user from using keyboard shortcuts.
 
         (X11 only)
         """
-        if self.x11_display is None:
+        x11_display = self.x11_display
+        if x11_display is None:
             return
 
         from Xlib import X
 
+        if wait_for_grab:
+            if self._keyboard_release_event.wait(self.keyboard_regrab_delay):
+                return
+
         logging.info("Lock the keyboard")
-        self.lock_keyboard = True
 
         # Grab the keyboard
-        root = self.x11_display.screen().root
+        root = x11_display.screen().root
         root.change_attributes(event_mask=X.KeyPressMask | X.KeyReleaseMask)
-        root.grab_keyboard(True, X.GrabModeAsync, X.GrabModeAsync, X.CurrentTime)
+        if wait_for_grab:
+            while (
+                root.grab_keyboard(
+                    True, X.GrabModeAsync, X.GrabModeAsync, X.CurrentTime
+                )
+                != X.GrabSuccess
+            ):
+                if self._keyboard_release_event.wait(self.keyboard_regrab_interval):
+                    return
+        else:
+            root.grab_keyboard(True, X.GrabModeAsync, X.GrabModeAsync, X.CurrentTime)
+        x11_display.flush()
 
-        # Consume keyboard events
-        while self.lock_keyboard:
-            if self.x11_display.pending_events() > 0:
-                # Avoid waiting for next event by checking pending events
-                event = self.x11_display.next_event()
-                if self.enable_shortcut and event.type == X.KeyPress:
-                    if (
-                        event.detail == self.keycode_shortcut_skip
-                        and self.show_skip_button
-                    ):
-                        utility.execute_main_thread(lambda: self.skip_break())
-                        break
-                    elif (
-                        event.detail == self.keycode_shortcut_postpone
-                        and self.show_postpone_button
-                    ):
-                        utility.execute_main_thread(lambda: self.postpone_break())
-                        break
-            else:
-                # Reduce the CPU usage by sleeping for a second
-                time.sleep(1)
-
-        self.x11_display.ungrab_keyboard(X.CurrentTime)
-        self.x11_display.flush()
+        try:
+            # Consume keyboard events
+            while not self._keyboard_release_event.is_set():
+                if x11_display.pending_events() > 0:
+                    # Avoid waiting for next event by checking pending events
+                    event = x11_display.next_event()
+                    if self.enable_shortcut and event.type == X.KeyPress:
+                        if (
+                            event.detail == self.keycode_shortcut_skip
+                            and self.show_skip_button
+                        ):
+                            utility.execute_main_thread(lambda: self.skip_break())
+                            break
+                        elif (
+                            event.detail == self.keycode_shortcut_postpone
+                            and self.show_postpone_button
+                        ):
+                            utility.execute_main_thread(lambda: self.postpone_break())
+                            break
+                else:
+                    self._keyboard_release_event.wait(1)
+        finally:
+            x11_display.ungrab_keyboard(X.CurrentTime)
+            x11_display.sync()
 
     def on_key_pressed_wayland(
         self, event_controller_key, keyval, keycode, state
@@ -350,11 +407,6 @@ class BreakScreen:
                 return True
 
         return False
-
-    def __release_keyboard_x11(self) -> None:
-        """Release the locked keyboard."""
-        logging.info("Unlock the keyboard")
-        self.lock_keyboard = False
 
     def __destroy_all_screens(self) -> None:
         """Close all the break screens."""

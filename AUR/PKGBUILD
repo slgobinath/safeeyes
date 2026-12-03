@@ -6,7 +6,7 @@
 # Maintainer: archisman <apandada1ATgmailDOTcom>
 
 pkgname=safeeyes
-pkgver=3.6.3
+pkgver=3.7.0
 pkgrel=1
 pkgdesc="A Free and Open Source tool for Linux users to reduce and prevent repetitive strain injury (RSI)."
 arch=("any")
