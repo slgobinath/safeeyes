@@ -106,6 +106,7 @@
         <property name="baseline-position">top</property>
         <child>
           <object class="GtkStack" id="stack">
+            <property name="hhomogeneous">0</property>
             <property name="visible">1</property>
             <property name="interpolate-size">1</property>
             <child>
@@ -140,15 +141,16 @@
                                     <property name="margin-bottom">10</property>
                                     <property name="orientation">vertical</property>
                                     <property name="spacing">15</property>
-                                    <property name="homogeneous">1</property>
                                     <child>
                                       <object class="GtkBox" id="box7">
                                         <property name="visible">1</property>
                                         <property name="spacing">5</property>
-                                        <property name="homogeneous">1</property>
                                         <child>
                                           <object class="GtkLabel" id="lbl_interval_between_breaks">
-                                            <property name="halign">start</property>
+                                            <property name="hexpand">1</property>
+                                            <property name="xalign">0</property>
+                                            <property name="wrap">1</property>
+                                            <property name="wrap-mode">word-char</property>
                                             <property name="visible">1</property>
                                             <property name="label" translatable="yes">Interval between two breaks (in minutes)</property>
                                           </object>
@@ -174,10 +176,12 @@
                                       <object class="GtkBox" id="box2">
                                         <property name="visible">1</property>
                                         <property name="spacing">5</property>
-                                        <property name="homogeneous">1</property>
                                         <child>
                                           <object class="GtkLabel" id="lbl_short_break_duration">
-                                            <property name="halign">start</property>
+                                            <property name="hexpand">1</property>
+                                            <property name="xalign">0</property>
+                                            <property name="wrap">1</property>
+                                            <property name="wrap-mode">word-char</property>
                                             <property name="visible">1</property>
                                             <property name="label" translatable="yes">Break duration (in seconds)</property>
                                           </object>
@@ -221,7 +225,6 @@
                                     <property name="margin-bottom">10</property>
                                     <property name="orientation">vertical</property>
                                     <property name="spacing">15</property>
-                                    <property name="homogeneous">1</property>
                                     <child>
                                       <object class="GtkInfoBar" id="info_bar_long_break">
                                         <property name="visible">0</property>
@@ -244,6 +247,8 @@
                                                 <property name="visible">1</property>
                                                 <property name="label" translatable="yes">Long break interval must be a multiple of short break interval</property>
                                                 <property name="xalign">0</property>
+                                                <property name="wrap">1</property>
+                                                <property name="wrap-mode">word-char</property>
                                               </object>
                                             </child>
                                           </object>
@@ -257,10 +262,12 @@
                                       <object class="GtkBox" id="box8">
                                         <property name="visible">1</property>
                                         <property name="spacing">5</property>
-                                        <property name="homogeneous">1</property>
                                         <child>
                                           <object class="GtkLabel" id="lbl_short_per_long">
-                                            <property name="halign">start</property>
+                                            <property name="hexpand">1</property>
+                                            <property name="xalign">0</property>
+                                            <property name="wrap">1</property>
+                                            <property name="wrap-mode">word-char</property>
                                             <property name="visible">1</property>
                                             <property name="label" translatable="yes">Interval between two breaks (in minutes)</property>
                                           </object>
@@ -288,11 +295,13 @@
                                       <object class="GtkBox" id="box3">
                                         <property name="visible">1</property>
                                         <property name="spacing">5</property>
-                                        <property name="homogeneous">1</property>
                                         <child>
                                           <object class="GtkLabel" id="lbl_long_break_duration">
                                             <property name="visible">1</property>
-                                            <property name="halign">start</property>
+                                            <property name="hexpand">1</property>
+                                            <property name="xalign">0</property>
+                                            <property name="wrap">1</property>
+                                            <property name="wrap-mode">word-char</property>
                                             <property name="label" translatable="yes">Break duration (in seconds)</property>
                                           </object>
                                         </child>
@@ -335,16 +344,17 @@
                                     <property name="margin-bottom">10</property>
                                     <property name="orientation">vertical</property>
                                     <property name="spacing">15</property>
-                                    <property name="homogeneous">1</property>
                                     <child>
                                       <object class="GtkBox" id="box6">
                                         <property name="visible">1</property>
                                         <property name="spacing">5</property>
-                                        <property name="homogeneous">1</property>
                                         <child>
                                           <object class="GtkLabel" id="lbl_time_to_prepare">
                                             <property name="visible">1</property>
-                                            <property name="halign">start</property>
+                                            <property name="hexpand">1</property>
+                                            <property name="xalign">0</property>
+                                            <property name="wrap">1</property>
+                                            <property name="wrap-mode">word-char</property>
                                             <property name="label" translatable="yes">Time to prepare for a break (in seconds)</property>
                                           </object>
                                         </child>
@@ -369,11 +379,13 @@
                                       <object class="GtkBox" id="box17_fade_in_break_screen">
                                         <property name="visible">1</property>
                                         <property name="spacing">5</property>
-                                        <property name="homogeneous">1</property>
                                         <child>
                                           <object class="GtkLabel" id="lbl_fade_in_break_screen">
                                             <property name="visible">1</property>
-                                            <property name="halign">start</property>
+                                            <property name="hexpand">1</property>
+                                            <property name="xalign">0</property>
+                                            <property name="wrap">1</property>
+                                            <property name="wrap-mode">word-char</property>
                                             <property name="label" translatable="yes">Fade in when breaks start</property>
                                           </object>
                                         </child>
@@ -392,11 +404,13 @@
                                       <object class="GtkBox" id="box18_fade_in_break_screen_duration">
                                         <property name="visible">1</property>
                                         <property name="spacing">5</property>
-                                        <property name="homogeneous">1</property>
                                         <child>
                                           <object class="GtkLabel" id="lbl_fade_in_break_screen_duration">
                                             <property name="visible">1</property>
-                                            <property name="halign">start</property>
+                                            <property name="hexpand">1</property>
+                                            <property name="xalign">0</property>
+                                            <property name="wrap">1</property>
+                                            <property name="wrap-mode">word-char</property>
                                             <property name="label" translatable="yes">Fade in duration (in milliseconds)</property>
                                           </object>
                                         </child>
@@ -421,11 +435,13 @@
                                       <object class="GtkBox" id="box16_random_order">
                                         <property name="visible">1</property>
                                         <property name="spacing">5</property>
-                                        <property name="homogeneous">1</property>
                                         <child>
                                           <object class="GtkLabel" id="lbl_random_order">
                                             <property name="visible">1</property>
-                                            <property name="halign">start</property>
+                                            <property name="hexpand">1</property>
+                                            <property name="xalign">0</property>
+                                            <property name="wrap">1</property>
+                                            <property name="wrap-mode">word-char</property>
                                             <property name="label" translatable="yes">Show breaks in random order</property>
                                           </object>
                                         </child>
@@ -444,11 +460,13 @@
                                       <object class="GtkBox" id="box9">
                                         <property name="visible">1</property>
                                         <property name="spacing">5</property>
-                                        <property name="homogeneous">1</property>
                                         <child>
                                           <object class="GtkLabel" id="lbl_strict_break">
                                             <property name="visible">1</property>
-                                            <property name="halign">start</property>
+                                            <property name="hexpand">1</property>
+                                            <property name="xalign">0</property>
+                                            <property name="wrap">1</property>
+                                            <property name="wrap-mode">word-char</property>
                                             <property name="label" translatable="yes">Strict break (No way to skip breaks)</property>
                                           </object>
                                         </child>
@@ -467,11 +485,13 @@
                                       <object class="GtkBox" id="box11">
                                         <property name="visible">1</property>
                                         <property name="spacing">5</property>
-                                        <property name="homogeneous">1</property>
                                         <child>
                                           <object class="GtkLabel" id="lbl_allow_postpone">
                                             <property name="visible">1</property>
-                                            <property name="halign">start</property>
+                                            <property name="hexpand">1</property>
+                                            <property name="xalign">0</property>
+                                            <property name="wrap">1</property>
+                                            <property name="wrap-mode">word-char</property>
                                             <property name="label" translatable="yes">Allow postponing breaks</property>
                                           </object>
                                         </child>
@@ -492,7 +512,10 @@
                                         <property name="visible">1</property>
                                         <child>
                                           <object class="GtkLabel" id="lbl_postpone_duration">
-                                            <property name="halign">start</property>
+                                            <property name="hexpand">1</property>
+                                            <property name="xalign">0</property>
+                                            <property name="wrap">1</property>
+                                            <property name="wrap-mode">word-char</property>
                                             <property name="label" translatable="yes">Postponement duration in</property>
                                             <property name="visible">1</property>
                                           </object>
@@ -501,7 +524,6 @@
                                           <object class="GtkDropDown" id="dropdown_postpone_unit">
                                             <property name="halign">start</property>
                                             <property name="valign">center</property>
-                                            <property name="hexpand">true</property>
                                             <property name="vexpand">false</property>
                                             <property name="selected">0</property>
                                             <property name="model">
@@ -521,8 +543,6 @@
                                             <property name="can-focus">1</property>
                                             <property name="climb-rate">1</property>
                                             <property name="halign">end</property>
-                                            <property name="hexpand">True</property>
-                                            <property name="hexpand-set">True</property>
                                             <property name="numeric">1</property>
                                             <property name="text">1</property>
                                             <property name="update-policy">if-valid</property>
@@ -538,11 +558,13 @@
                                       <object class="GtkBox" id="box5">
                                         <property name="visible">1</property>
                                         <property name="spacing">5</property>
-                                        <property name="homogeneous">1</property>
                                         <child>
                                           <object class="GtkLabel" id="lbl_shortcuts">
                                             <property name="visible">1</property>
-                                            <property name="halign">start</property>
+                                            <property name="hexpand">1</property>
+                                            <property name="xalign">0</property>
+                                            <property name="wrap">1</property>
+                                            <property name="wrap-mode">word-char</property>
                                             <property name="label" translatable="yes">Skipping/postponing disabled period (in seconds)</property>
                                           </object>
                                         </child>
@@ -567,11 +589,13 @@
                                       <object class="GtkBox" id="box1">
                                         <property name="visible">1</property>
                                         <property name="spacing">5</property>
-                                        <property name="homogeneous">1</property>
                                         <child>
                                           <object class="GtkLabel" id="lbl_persist_state">
                                             <property name="visible">1</property>
-                                            <property name="halign">start</property>
+                                            <property name="hexpand">1</property>
+                                            <property name="xalign">0</property>
+                                            <property name="wrap">1</property>
+                                            <property name="wrap-mode">word-char</property>
                                             <property name="label" translatable="yes">Persist the internal state</property>
                                           </object>
                                         </child>
