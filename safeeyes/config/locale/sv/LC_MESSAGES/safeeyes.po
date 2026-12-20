@@ -135,7 +135,9 @@ msgstr "Stäng"
 msgid ""
 "Safe Eyes protects your eyes from eye strain (asthenopia) by reminding you "
 "to take breaks while you're working long hours at the computer"
-msgstr "beskrivning"
+msgstr ""
+"Safe Eyes skyddar dina ögon mot ansträngning (astenopi) genom att påminna "
+"dig om att ta pauser när du arbetar länge vid datorn."
 
 # About dialog
 msgid "License"
