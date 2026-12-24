@@ -153,7 +153,7 @@ class SafeEyesCore:
         """
         if self._break_queue is None:
             return
-        if not self.context.state == State.WAITING:
+        if self.context.state not in (State.WAITING, State.PRE_BREAK):
             return
 
         if break_type is not None and self._break_queue.get_break().type != break_type:
@@ -184,6 +184,9 @@ class SafeEyesCore:
         if self._break_queue is None:
             # This will only be called by methods which check this
             return
+
+        # A request made after the last break ended must not start the next one early
+        self._take_break_now = False
 
         current_time = datetime.datetime.now()
         current_timestamp = current_time.timestamp()
