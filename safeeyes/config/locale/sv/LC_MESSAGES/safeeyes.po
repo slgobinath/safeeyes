@@ -6,8 +6,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "POT-Creation-Date: \n"
-"PO-Revision-Date: 2023-02-11 11:39+0000\n"
-"Last-Translator: Luna Jernberg <droidbittin@gmail.com>\n"
+"PO-Revision-Date: 2026-12-20 17:54+0000\n"
+"Last-Translator: Daniel Nylander "
+"<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/safe-eyes/"
 "translations/sv/>\n"
 "Language: sv\n"
@@ -15,11 +16,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 4.16-dev\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 # Short break
 msgid "Gently close your eyes"
-msgstr ""
+msgstr "Stäng ögonen försiktigt"
 
 # Short break
 msgid "Roll your eyes a few times to each side"
@@ -55,43 +56,43 @@ msgstr "Luta dig tillbaka på din plats och slappna av"
 
 # Short break
 msgid "Take five slow, deep breaths"
-msgstr ""
+msgstr "Ta fem långsamma, djupa andetag"
 
 # Short break
 msgid "Relax your shoulders and drop them away from your ears"
-msgstr ""
+msgstr "Slappna av i axlarna och sänk dem från öronen"
 
 # Short break
 msgid "Unclench your jaw and relax your face"
-msgstr ""
+msgstr "Slappna av i käken och ansiktet"
 
 # Short break
 msgid "Stretch your neck gently from side to side"
-msgstr ""
+msgstr "Sträck försiktigt på nacken från sida till sida"
 
 # Short break
 msgid "Check your posture and sit back comfortably"
-msgstr ""
+msgstr "Kontrollera din hållning och luta dig bekvämt tillbaka"
 
 # Short break
 msgid "Stretch your wrists and fingers"
-msgstr ""
+msgstr "Sträck på handleder och fingrar"
 
 # Long break
 msgid "Stand up and stretch your back and legs"
-msgstr ""
+msgstr "Res dig upp och sträck på rygg och ben"
 
 # Long break
 msgid "Walk around and refill your water"
-msgstr ""
+msgstr "Gå en liten sväng och fyll på ditt vatten"
 
 # Long break
 msgid "Step away from the screen and do a short mobility stretch"
-msgstr ""
+msgstr "Gå bort från skärmen och gör en kort rörlighetsövning"
 
 # Long break
 msgid "Rest your eyes and focus on distant objects"
-msgstr ""
+msgstr "Vila ögonen och fokusera på föremål långt bort"
 
 # Commandline arg description
 msgid "show the about dialog"
@@ -134,7 +135,9 @@ msgstr "Stäng"
 msgid ""
 "Safe Eyes protects your eyes from eye strain (asthenopia) by reminding you "
 "to take breaks while you're working long hours at the computer"
-msgstr "beskrivning"
+msgstr ""
+"Safe Eyes skyddar dina ögon mot ansträngning (astenopi) genom att påminna "
+"dig om att ta pauser när du arbetar länge vid datorn"
 
 # About dialog
 msgid "License"
@@ -142,11 +145,11 @@ msgstr "Licens"
 
 # About dialog
 msgid "List of Contributors"
-msgstr ""
+msgstr "Lista över bidragsgivare"
 
 # About dialog
 msgid "Help us translate this app"
-msgstr ""
+msgstr "Hjälp oss att översätta appen"
 
 # Break screen
 msgid "Skip"
@@ -406,10 +409,12 @@ msgstr "Skärmsläckare"
 # plugin/screensaver
 msgid "Lock the screen after long breaks by starting screensaver/screen-lock"
 msgstr ""
+"Lås skärmen efter långa pauser genom att starta skärmsläckaren eller "
+"skärmlåset"
 
 # plugin/screensaver
 msgid "Custom screensaver or screen-lock command"
-msgstr ""
+msgstr "Eget kommando för skärmsläckare eller skärmlås"
 
 # plugin/screensaver
 msgid "Minimum seconds to skip without screensaver"
@@ -517,15 +522,15 @@ msgstr "Ta en paus nu"
 
 #: plugins/trayicon
 msgid "Any break"
-msgstr ""
+msgstr "Valfri paus"
 
 #: plugins/trayicon
 msgid "Short break"
-msgstr ""
+msgstr "Kort paus"
 
 #: plugins/trayicon
 msgid "Long break"
-msgstr ""
+msgstr "Lång paus"
 
 #: plugins/trayicon
 msgid "Until restart"
@@ -549,115 +554,121 @@ msgstr "Pausa media"
 
 # plugin/limitconsecutiveskipping
 msgid "Limit Consecutive Skipping"
-msgstr ""
+msgstr "Begränsa upprepade överhopp"
 
 # plugin/limitconsecutiveskipping
 msgid "How many skips or postpones are allowed in a row"
-msgstr ""
+msgstr "Hur många överhopp eller uppskjutningar som tillåts i följd"
 
 # plugin/limitconsecutiveskipping
 msgid "Limit how many breaks can be skipped or postponed in a row"
-msgstr ""
+msgstr "Begränsa hur många pauser som kan hoppas över eller skjutas upp i följd"
 
 # plugin/limitconsecutiveskipping
 #, python-format
 msgid "Skipped or postponed %(num)d/%(allowed)d breaks in a row"
-msgstr ""
+msgstr "Hoppade över eller sköt upp %(num)d/%(allowed)d pauser i följd"
 
 # safeeyes/platform/io.github.slgobinath.SafeEyes.desktop
 msgid "RSI Prevention"
-msgstr ""
+msgstr "Förebygg belastningsskador"
 
 msgid ""
 "Please install service providing tray icons for your desktop environment."
-msgstr ""
+msgstr "Installera en tjänst som visar ikoner i skrivbordsmiljöns systemfält."
 
 #, python-format
 msgid "Next long break at %s"
-msgstr ""
+msgstr "Nästa långa paus kl. %s"
 
 #, python-format
 msgid "Next breaks at %(short)s/%(long)s"
-msgstr ""
+msgstr "Nästa pauser kl. %(short)s/%(long)s"
 
 #, python-format
 msgid "The required plugin '%s' is missing dependencies!"
-msgstr ""
+msgstr "De nödvändiga beroendena för insticksmodulen ”%s” saknas!"
 
 msgid ""
 "Please install the dependencies or disable the plugin. To hide this message, "
 "you can also deactivate the plugin in the settings."
 msgstr ""
+"Installera beroendena eller inaktivera insticksmodulen. Du kan också dölja "
+"meddelandet genom att inaktivera insticksmodulen i inställningarna."
 
 msgid "Click here for more information"
-msgstr ""
+msgstr "Klicka här för mer information"
 
 msgid "Disable plugin temporarily"
-msgstr ""
+msgstr "Inaktivera insticksmodulen tillfälligt"
 
 msgid "Disable permanently"
-msgstr ""
+msgstr "Inaktivera permanent"
 
 msgid "License:"
-msgstr ""
+msgstr "Licens:"
 
 #, python-format
 msgid ""
 "Old stylesheet found at '%(old)s', ignoring. For custom styles, create a new "
 "stylesheet in '%(new)s' instead."
 msgstr ""
+"En gammal stilmall hittades på ”%(old)s” och ignoreras. Skapa i stället en "
+"ny stilmall på ”%(new)s” för egna stilar."
 
 msgid "Customizing the postpone and skip shortcuts does not work on Wayland."
 msgstr ""
+"Det går inte att anpassa kortkommandona för att skjuta upp och hoppa över i "
+"Wayland."
 
 msgid "Safe Eyes - Error"
-msgstr ""
+msgstr "Safe Eyes – fel"
 
 msgid "A required plugin is missing dependencies!"
-msgstr ""
+msgstr "Beroenden saknas för en nödvändig insticksmodul!"
 
 msgid "Postponement duration in"
-msgstr ""
+msgstr "Uppskjutningens längd i"
 
 msgid "minutes"
-msgstr ""
+msgstr "minuter"
 
 msgid "seconds"
-msgstr ""
+msgstr "sekunder"
 
 #, python-format
 msgid "Please install one of the command-line tools: %s"
-msgstr ""
+msgstr "Installera ett av kommandoradsverktygen: %s"
 
 msgid "Skipping/postponing disabled period (in seconds)"
-msgstr ""
+msgstr "Period då överhopp och uppskjutning är avstängda (i sekunder)"
 
 msgid "take a short break now"
-msgstr ""
+msgstr "ta en kort paus nu"
 
 msgid "take a long break now"
-msgstr ""
+msgstr "ta en lång paus nu"
 
 msgid "Fade in when breaks start"
-msgstr ""
+msgstr "Tona in när pauser börjar"
 
 msgid "Fade in duration (in milliseconds)"
-msgstr ""
+msgstr "Intoningens längd (i millisekunder)"
 
 msgid "Keep editing"
-msgstr ""
+msgstr "Fortsätt redigera"
 
 msgid "There are unsaved changes. Do you want to save them?"
-msgstr ""
+msgstr "Det finns osparade ändringar. Vill du spara dem?"
 
 msgid "OK"
-msgstr ""
+msgstr "OK"
 
 msgid "Apply"
-msgstr ""
+msgstr "Tillämpa"
 
 msgid "Cancel"
-msgstr ""
+msgstr "Avbryt"
 
 # Settings dialog
 #~ msgid "Keyboard shortcuts disabled period (in seconds)"

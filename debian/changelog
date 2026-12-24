@@ -1,3 +1,9 @@
+safeeyes (3.7.1) noble; urgency=medium
+
+  * allow taking breaks in the pre-break time and also translation updates
+
+ -- Archisman Panigrahi <apandada1@gmail.com>  Thu, 24 Dec 2026 16:23:45 +0000
+
 safeeyes (3.7.0) noble; urgency=medium
 
   * lockscreen behavior bugfix in KDE and GNOME (#914 and #855)
