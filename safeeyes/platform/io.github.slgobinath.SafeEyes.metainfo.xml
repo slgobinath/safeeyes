@@ -55,6 +55,12 @@
     <url type="vcs-browser">https://github.com/slgobinath/safeeyes</url>
 
     <releases>
+        <release version="3.7.1" date="2026-12-24">
+            <url>https://github.com/slgobinath/safeeyes/releases/tag/v3.7.1</url>
+            <description>
+                <p>allow taking breaks in the pre-break time and also translation updates</p>
+            </description>
+        </release>
         <release version="3.7.0" date="2026-12-03">
             <url>https://github.com/slgobinath/safeeyes/releases/tag/v3.7.0</url>
             <description>
