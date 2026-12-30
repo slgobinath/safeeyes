@@ -15,13 +15,13 @@
     "settings": [
         {
             "id": "show_time_in_tray",
-            "label": "Show next break time in tray icon",
+            "label": "Show next break time in tray icon tooltip",
             "type": "BOOL",
             "default": false
         },
         {
             "id": "show_long_time_in_tray",
-            "label": "Show only long breaks for tray icon time",
+            "label": "Show only long break time in tray icon tooltip",
             "type": "BOOL",
             "default": false
         },

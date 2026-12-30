@@ -50,7 +50,7 @@ SNI_NODE_INFO = Gio.DBusNodeInfo.new_for_xml(
         <property name="IconThemePath" type="s" access="read"/>
         <property name="Status" type="s" access="read"/>
         <signal name="NewIcon"/>
-        <signal name="NewTooltip"/>
+        <signal name="NewToolTip"/>
 
         <method name="ProvideXdgActivationToken">
             <arg name="token" type="s" direction="in"/>
@@ -459,7 +459,7 @@ class StatusNotifierItemService(DBusService):
     def set_tooltip(self, title, description):
         self.ToolTip = ("", [], title, description)
 
-        self.emit_signal("NewTooltip")
+        self.emit_signal("NewToolTip")
 
     def set_xayatanalabel(self, label):
         self.XAyatanaLabel = label
@@ -749,8 +749,9 @@ class TrayIcon:
         """
         logging.info("Update next break information")
         self.date_time = dateTime
-        self.update_menu()
-        self.update_tooltip()
+        if self.active:
+            self.update_menu()
+            self.update_tooltip()
 
     def get_next_break_time(self):
         if not (self.has_breaks() and self.active and self.date_time):
@@ -848,6 +849,7 @@ class TrayIcon:
 
             self.sni_service.set_icon("io.github.slgobinath.SafeEyes-enabled")
             self.update_menu()
+            self.update_tooltip()
 
     def __resume(self):
         """Reenable Safe Eyes after the given timeout."""
