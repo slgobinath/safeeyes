@@ -75,7 +75,8 @@
                     <property name="visible">1</property>
                     <property name="can-focus">1</property>
                     <property name="valign">center</property>
-                    <property name="width-chars">64</property>
+                    <property name="width-chars">20</property>
+                    <property name="max-width-chars">64</property>
                   </object>
                 </child>
                 <child>
