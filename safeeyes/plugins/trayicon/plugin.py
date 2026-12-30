@@ -486,10 +486,12 @@ class TrayIcon:
 
     _resume_timeout_id: typing.Optional[int] = None
 
-    _session_bus: Gio.DBusConnection
+    _session_bus: typing.Optional[Gio.DBusConnection] = None
 
     def __init__(self, context: Context, plugin_config):
         self.context = context
+        # Mobile shells have no system tray, show a resident notification instead
+        self.uses_notification = context.desktop in utility.MOBILE_ENVIRONMENTS
         self.on_show_settings = context.api.show_settings
         self.on_show_about = context.api.show_about
         self.quit = context.api.quit
@@ -511,6 +513,14 @@ class TrayIcon:
 
     def _create_service(self):
         """Create the service that shows the menu to the user."""
+        if self.uses_notification:
+            # Imported here, since the tray icon itself does not need libnotify
+            from safeeyes.plugins.trayicon.resident_notification import (
+                NotificationService,
+            )
+
+            return NotificationService(self.context, self.get_items())
+
         # This is using a separate dbus connection on purpose
         # StatusNotifierWatcher does not have an unregister method - the spec instead
         # says that the watcher should detect the item "going away from the bus"
@@ -541,7 +551,8 @@ class TrayIcon:
 
     def unregister(self) -> None:
         self.sni_service.unregister()
-        self._session_bus.close_sync()
+        if self._session_bus is not None:
+            self._session_bus.close_sync()
 
     def get_items(self):
         breaks_found = self.has_breaks()
@@ -938,12 +949,24 @@ def on_stop_break():
 
 def on_start():
     """Enable the tray icon."""
+    tray_icon.wakeup_time = None
     tray_icon.enable_ui()
 
 
 def on_stop():
     """Disable the tray icon."""
     tray_icon.disable_ui()
+
+
+def on_activate():
+    """Show the notification again when Safe Eyes is launched again."""
+    if tray_icon.uses_notification:
+        tray_icon.sni_service.refresh()
+
+
+def on_exit():
+    """Remove the tray icon or the notification."""
+    disable()
 
 
 def disable() -> None:

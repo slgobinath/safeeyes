@@ -262,12 +262,9 @@ def load_plugins_config(safeeyes_config):
         config = load_json(plugin_config_path)
         if config is None:
             continue
-        state = resolve_plugin_state(plugin, config)
-        dependency_description = None
-        if state["enabled"] or not state["locked"]:
-            dependency_description = check_plugin_dependencies(
-                plugin["id"], config, plugin.get("settings", {}), plugin_path
-            )
+        dependency_description = check_plugin_dependencies(
+            plugin["id"], config, plugin.get("settings", {}), plugin_path
+        )
         if dependency_description:
             config["error"] = True
             config["meta"]["dependency_description"] = dependency_description
@@ -276,20 +273,16 @@ def load_plugins_config(safeeyes_config):
             config["error"] = False
         config["id"] = plugin["id"]
         config["icon"] = icon
-        config["enabled"] = state["enabled"]
-        config["locked"] = state["locked"]
+        config["mandatory"] = is_plugin_mandatory(config)
+        config["enabled"] = plugin["enabled"] or config["mandatory"]
 
         configs.append(config)
     return configs
 
 
-def resolve_plugin_state(plugin: dict, plugin_config: dict) -> dict[str, bool]:
-    """Apply the overrides of the plugin for the current desktop environment."""
-    state = {"enabled": plugin["enabled"], "locked": False}
-    for override in plugin_config.get("environment_overrides", []):
-        if desktop_environment() in override["environments"]:
-            state = {"enabled": override["enabled"], "locked": override["locked"]}
-    return state
+def is_plugin_mandatory(plugin_config: dict) -> bool:
+    """Check if the plugin cannot be disabled in the current desktop environment."""
+    return desktop_environment() in plugin_config.get("mandatory_environments", [])
 
 
 def mobile_environment() -> typing.Optional[str]:
@@ -677,8 +670,8 @@ def merge_plugins(config):
     else:
         user_plugins = []
 
-    # Create a list of existing plugins
-    for plugin in config["plugins"]:
+    # Update the existing plugins, and remove those which are no longer available
+    for plugin in list(config["plugins"]):
         plugin_id = plugin["id"]
         if plugin_id in system_plugins:
             plugin_config = __open_plugin_config(SYSTEM_PLUGINS_DIR, plugin_id)

@@ -2,7 +2,7 @@
     "meta": {
         "name": "Tray Icon",
         "description": "Show a tray icon in the notification area",
-        "version": "0.0.3"
+        "version": "0.0.4"
     },
     "dependencies": {
         "python_modules": [],
@@ -11,13 +11,7 @@
         "desktop_environments": [],
         "resources": []
     },
-    "environment_overrides": [
-        {
-            "environments": ["phosh", "plasma-mobile", "sxmo"],
-            "enabled": false,
-            "locked": true
-        }
-    ],
+    "mandatory_environments": ["phosh", "plasma-mobile", "sxmo"],
     "required_plugin": true,
     "settings": [
         {

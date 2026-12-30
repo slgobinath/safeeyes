@@ -16,6 +16,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
+from safeeyes import utility
 from safeeyes.model import PluginDependency
 from safeeyes.translations import translate as _
 
@@ -26,6 +27,10 @@ from gi.repository import Gio
 
 
 def validate(plugin_config, plugin_settings):
+    if utility.desktop_environment() in utility.MOBILE_ENVIRONMENTS:
+        # A resident notification is used there, so do not wait for a system tray
+        return None
+
     dbus_proxy = Gio.DBusProxy.new_for_bus_sync(
         bus_type=Gio.BusType.SESSION,
         flags=Gio.DBusProxyFlags.DO_NOT_LOAD_PROPERTIES,

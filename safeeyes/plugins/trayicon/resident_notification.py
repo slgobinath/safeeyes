@@ -22,7 +22,6 @@ import typing
 import gi
 from safeeyes import utility
 from safeeyes.context import Context
-from safeeyes.plugins.trayicon.plugin import TrayIcon
 from safeeyes.translations import translate as _
 
 gi.require_version("Gtk", "4.0")
@@ -30,7 +29,7 @@ gi.require_version("Notify", "0.7")
 from gi.repository import GLib, Gtk, Notify
 
 """
-Shows the tray icon menu as a notification, for shells without a system tray.
+Shows the tray icon menu as a resident notification, for shells without a system tray.
 """
 
 ICON = "io.github.slgobinath.SafeEyes-enabled"
@@ -39,9 +38,6 @@ REFRESH_DEBOUNCE_MS = 300
 RATE_LIMIT_RETRY_MS = 2000
 REOPEN_DELAY_MS = 1000
 MOBILE_NOTIFICATION_TIMEOUT_MS = 500
-
-resident: typing.Optional["ResidentNotification"] = None
-strict_break = False
 
 
 class OptionsWindow(Gtk.Window):
@@ -209,72 +205,3 @@ class NotificationService:
             self.window = OptionsWindow()
             self.window.set_items(self.items)
         self.window.present()
-
-
-class ResidentNotification(TrayIcon):
-    """The tray icon menu and its state, shown as a notification."""
-
-    def _create_service(self) -> NotificationService:
-        return NotificationService(self.context, self.get_items())
-
-    def unregister(self) -> None:
-        if self._resume_timeout_id is not None:
-            GLib.source_remove(self._resume_timeout_id)
-            self._resume_timeout_id = None
-        self.sni_service.unregister()
-
-
-def init(ctx, safeeyes_config, plugin_config):
-    """Initialize the resident notification with the settings of the tray icon."""
-    global resident
-    global strict_break
-    logging.debug("Initialize Resident Notification plugin")
-    strict_break = safeeyes_config.get("strict_break")
-    tray_config = next(
-        plugin["settings"]
-        for plugin in safeeyes_config.get("plugins")
-        if plugin["id"] == "trayicon"
-    )
-    if resident is None:
-        resident = ResidentNotification(ctx, tray_config)
-    else:
-        resident.initialize(tray_config)
-
-
-def update_next_break(break_obj, next_break_time):
-    resident.next_break_time(next_break_time)
-
-
-def on_pre_break(break_obj):
-    if strict_break:
-        resident.lock_menu()
-
-
-def on_stop_break():
-    resident.unlock_menu()
-
-
-def on_start():
-    resident.wakeup_time = None
-    resident.enable_ui()
-
-
-def on_stop():
-    resident.disable_ui()
-
-
-def on_activate():
-    """Show the notification again when Safe Eyes is launched again."""
-    if resident.sni_service.is_mobile:
-        resident.sni_service.refresh()
-
-
-def disable():
-    global resident
-    if resident is not None:
-        resident.unregister()
-        resident = None
-
-
-def on_exit():
-    disable()
