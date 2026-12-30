@@ -67,8 +67,8 @@ types = [
     {include-group = "tests"},
 ]
 tests = [
-    "pytest==9.0.3",
-    "time-machine==2.16.0",
+    "pytest==9.2.0",
+    "time-machine==3.6.0",
 ]
 
 [tool.mypy]
