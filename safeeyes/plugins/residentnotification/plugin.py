@@ -16,609 +16,265 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-import datetime
 import logging
-import os
 import typing
 
 import gi
 from safeeyes import utility
 from safeeyes.context import Context
-from safeeyes.model import BreakType
-from safeeyes.plugins.trayicon.menu import build_info_message, build_menu_items
+from safeeyes.plugins.trayicon.plugin import TrayIcon
 from safeeyes.translations import translate as _
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Notify", "0.7")
 from gi.repository import GLib, Gtk, Notify
 
-APP_ID = "safeeyes"
+"""
+Shows the tray icon menu as a notification, for shells without a system tray.
+"""
 
-context: typing.Optional[Context] = None
-notification: typing.Optional[Notify.Notification] = None
-options_window: typing.Optional["ResidentOptionsWindow"] = None
-notify_initialized = False
-is_active = False
-next_break_time: typing.Optional[datetime.datetime] = None
-next_break_type: typing.Optional[BreakType] = None
-server_caps: typing.Optional[set[str]] = None
-fallback_mode = False
-tray_menu_config: dict = {
-    "show_time_in_tray": False,
-    "show_long_time_in_tray": False,
-    "allow_disabling": True,
-    "disable_options": [],
-}
-wakeup_time: typing.Optional[datetime.datetime] = None
-menu_locked = False
-resume_timeout_id: typing.Optional[int] = None
-strict_break_enabled = False
-refresh_timeout_id: typing.Optional[int] = None
-last_notification_payload: typing.Optional[tuple[str, str, str, bool]] = None
-suppress_reopen = False
-reopen_timeout_id: typing.Optional[int] = None
-
+ICON = "io.github.slgobinath.SafeEyes-enabled"
+QUIT_ITEM_ID = 8
 REFRESH_DEBOUNCE_MS = 300
 RATE_LIMIT_RETRY_MS = 2000
 REOPEN_DELAY_MS = 1000
 MOBILE_NOTIFICATION_TIMEOUT_MS = 500
 
+resident: typing.Optional["ResidentNotification"] = None
+strict_break = False
 
-class ResidentOptionsWindow(Gtk.Window):
+
+class OptionsWindow(Gtk.Window):
+    """Shows the tray menu items as a list of buttons."""
+
     def __init__(self) -> None:
-        super().__init__(title="Safe Eyes " + _("Options"))
-
+        super().__init__(title="Safe Eyes " + _("Options"), hide_on_close=True)
         self.set_default_size(320, 420)
-        self.set_resizable(True)
+        self.scrolled = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
+        self.set_child(self.scrolled)
 
-        scrolled = Gtk.ScrolledWindow()
-        scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-        self.set_child(scrolled)
+    def set_items(self, items: list[dict]) -> None:
+        # The notification has its own quit button
+        box = self._build_box([i for i in items if i["id"] != QUIT_ITEM_ID], 12)
+        box.set_margin_top(12)
+        box.set_margin_bottom(12)
+        box.set_margin_start(12)
+        box.set_margin_end(12)
+        self.scrolled.set_child(box)
 
-        self.box = Gtk.Box(
-            orientation=Gtk.Orientation.VERTICAL,
-            spacing=12,
-            margin_top=12,
-            margin_bottom=12,
-            margin_start=12,
-            margin_end=12,
-        )
-        scrolled.set_child(self.box)
-
-        self.connect("close-request", self._on_close_request)
-        self.refresh()
-
-    def refresh(self) -> None:
-        while (child := self.box.get_first_child()) is not None:
-            self.box.remove(child)
-
-        for item in _get_menu_items():
-            widget = self._build_item_widget(item)
-            if widget is not None:
-                self.box.append(widget)
-
-    def _build_item_widget(self, item: dict) -> typing.Optional[Gtk.Widget]:
-        if item.get("hidden", False):
-            return None
-
-        if item.get("type") == "separator":
-            return Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL)
-
-        if "children" in item:
-            expander = Gtk.Expander(label=item.get("label", ""))
-            expander.set_sensitive(item.get("enabled", True))
-            expander.set_expanded(True)
-
-            child_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-            for child_item in item["children"]:
-                child_widget = self._build_item_widget(child_item)
-                if child_widget is not None:
-                    child_box.append(child_widget)
-
-            expander.set_child(child_box)
-            return expander
-
-        callback = item.get("callback")
-        label = item.get("label", "")
-        enabled = item.get("enabled", True)
-
-        if callback is not None:
-            button = Gtk.Button(label=label)
-            button.set_sensitive(enabled)
-            button.set_hexpand(True)
-            button.connect("clicked", lambda *_args: self._activate(callback))
-            return button
-
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        info_label = Gtk.Label(label=label, xalign=0)
-        info_label.set_wrap(True)
-        info_label.set_sensitive(enabled)
-        box.append(info_label)
+    def _build_box(self, items: list[dict], spacing: int) -> Gtk.Box:
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=spacing)
+        for item in items:
+            if not item.get("hidden", False):
+                box.append(self._build_widget(item))
         return box
 
-    def _activate(self, callback: typing.Callable[[], None]) -> None:
-        callback()
+    def _build_widget(self, item: dict) -> Gtk.Widget:
+        if item.get("type") == "separator":
+            return Gtk.Separator()
+
+        widget: Gtk.Widget
+        if "children" in item:
+            widget = Gtk.Expander(label=item["label"], expanded=True)
+            widget.set_child(self._build_box(item["children"], 8))
+        elif "callback" in item:
+            widget = Gtk.Button(label=item["label"])
+            widget.connect("clicked", lambda _button: item["callback"]())
+        else:
+            widget = Gtk.Label(label=item["label"], xalign=0, wrap=True)
+        widget.set_sensitive(item.get("enabled", True))
+        return widget
+
+
+class NotificationService:
+    """Replaces the StatusNotifierItemService of the tray icon."""
+
+    last_activation_token = None
+
+    def __init__(self, context: Context, items: list[dict]) -> None:
+        self.context = context
+        self.items = items
+        self.is_mobile = context.desktop in utility.MOBILE_ENVIRONMENTS
+        self.notification: typing.Optional[Notify.Notification] = None
+        self.shown_text: typing.Optional[str] = None
+        self.basic_mode = False
+        self.timeout_id: typing.Optional[int] = None
+        self.window: typing.Optional[OptionsWindow] = None
+        Notify.init("safeeyes")
+
+    def unregister(self) -> None:
+        if self.timeout_id is not None:
+            GLib.source_remove(self.timeout_id)
+            self.timeout_id = None
+        self._close()
+        Notify.uninit()
+        if self.window is not None:
+            self.window.destroy()
+
+    def set_items(self, items: list[dict]) -> None:
+        self.items = items
+        if self.window is not None:
+            self.window.set_items(items)
         self.refresh()
 
-    def _on_close_request(self, *_args) -> bool:
-        self.hide()
-        return True
+    def set_icon(self, icon: str) -> None:
+        pass
+
+    def set_tooltip(self, title: str, description: str) -> None:
+        pass
+
+    def set_xayatanalabel(self, label: str) -> None:
+        pass
+
+    def refresh(self, delay_ms: int = REFRESH_DEBOUNCE_MS) -> None:
+        """Show the notification soon, merging bursts of updates into one."""
+        if self.timeout_id is not None:
+            GLib.source_remove(self.timeout_id)
+        self.timeout_id = GLib.timeout_add(delay_ms, self._show)
+
+    def _show(self) -> bool:
+        self.timeout_id = None
+        text = self.items[0]["label"]
+        if self.notification is None:
+            self.notification = self._create_notification()
+        elif text == self.shown_text:
+            return GLib.SOURCE_REMOVE
+
+        self.notification.update("Safe Eyes", text, ICON)
+        try:
+            self.notification.show()
+            self.shown_text = text
+        except GLib.Error as error:
+            if "ExcessNotificationGeneration" in str(error):
+                logging.warning("Resident notification rate-limited: %s", error)
+                self.refresh(RATE_LIMIT_RETRY_MS)
+            elif not self.basic_mode:
+                logging.warning("Retrying with a basic notification: %s", error)
+                self.basic_mode = True
+                self._close()
+                return self._show()
+            else:
+                logging.error("Failed to show the resident notification: %s", error)
+        return GLib.SOURCE_REMOVE
+
+    def _create_notification(self) -> Notify.Notification:
+        notification = Notify.Notification.new("Safe Eyes", "", ICON)
+        notification.connect("closed", self._on_closed)
+        notification.set_hint(
+            "desktop-entry", GLib.Variant("s", "io.github.slgobinath.SafeEyes")
+        )
+        if self.is_mobile or not self.basic_mode:
+            notification.set_hint("resident", GLib.Variant("b", True))
+            notification.set_timeout(
+                MOBILE_NOTIFICATION_TIMEOUT_MS
+                if self.is_mobile
+                else Notify.EXPIRES_NEVER
+            )
+        if self.context.desktop == "phosh":
+            notification.set_hint("x-phosh-fb-profile", GLib.Variant("s", "quiet"))
+        if "actions" in Notify.get_server_caps():
+            notification.add_action(
+                "options", _("Options"), lambda *_args: self._show_options()
+            )
+            notification.add_action(
+                "quit", _("Quit"), lambda *_args: self.context.api.quit()
+            )
+        return notification
+
+    def _close(self) -> None:
+        notification = self.notification
+        # Forget it first, so that _on_closed does not reopen it
+        self.notification = None
+        if notification is not None:
+            try:
+                notification.close()
+            except GLib.Error:
+                logging.debug("The resident notification is already closed")
+
+    def _on_closed(self, notification: Notify.Notification) -> None:
+        if notification is not self.notification:
+            return
+
+        self.notification = None
+        reason = notification.get_closed_reason()
+        if self.is_mobile:
+            reopen = reason == Notify.ClosedReason.DISMISSED
+        else:
+            reopen = reason != Notify.ClosedReason.API_REQUEST
+        if reopen:
+            self.refresh(REOPEN_DELAY_MS)
+
+    def _show_options(self) -> None:
+        if self.window is None:
+            self.window = OptionsWindow()
+            self.window.set_items(self.items)
+        self.window.present()
+
+
+class ResidentNotification(TrayIcon):
+    """The tray icon menu and its state, shown as a notification."""
+
+    def _create_service(self) -> NotificationService:
+        return NotificationService(self.context, self.get_items())
+
+    def unregister(self) -> None:
+        if self._resume_timeout_id is not None:
+            GLib.source_remove(self._resume_timeout_id)
+            self._resume_timeout_id = None
+        self.sni_service.unregister()
 
 
 def init(ctx, safeeyes_config, plugin_config):
-    """Initialize the resident notification plugin."""
-    del plugin_config
-
-    global context
-    global strict_break_enabled
-    global tray_menu_config
-
+    """Initialize the resident notification with the settings of the tray icon."""
+    global resident
+    global strict_break
     logging.debug("Initialize Resident Notification plugin")
-    context = ctx
-    strict_break_enabled = bool(safeeyes_config.get("strict_break"))
-    tray_menu_config = _load_tray_menu_config(safeeyes_config)
-    _ensure_notify()
+    strict_break = safeeyes_config.get("strict_break")
+    tray_config = next(
+        plugin["settings"]
+        for plugin in safeeyes_config.get("plugins")
+        if plugin["id"] == "trayicon"
+    )
+    if resident is None:
+        resident = ResidentNotification(ctx, tray_config)
+    else:
+        resident.initialize(tray_config)
 
 
-def on_start():
-    global is_active
-    global wakeup_time
-    is_active = True
-    wakeup_time = None
-    _refresh_all()
-
-
-def on_activate() -> None:
-    if _uses_temporary_mobile_notification():
-        _refresh_all()
-
-
-def on_stop():
-    global is_active
-    is_active = False
-    _refresh_all()
-
-
-def update_next_break(break_obj, break_time):
-    global next_break_time
-    global next_break_type
-
-    next_break_time = break_time
-    next_break_type = break_obj.type
-    _refresh_all()
-
-
-def on_exit():
-    logging.debug("Stop Resident Notification plugin")
-    _shutdown_notification()
-
-
-def disable():
-    _shutdown_notification()
+def update_next_break(break_obj, next_break_time):
+    resident.next_break_time(next_break_time)
 
 
 def on_pre_break(break_obj):
-    del break_obj
-
-    global menu_locked
-
-    if strict_break_enabled:
-        menu_locked = True
-        _refresh_all()
-
-
-def on_start_break(break_obj):
-    del break_obj
+    if strict_break:
+        resident.lock_menu()
 
 
 def on_stop_break():
-    global menu_locked
+    resident.unlock_menu()
 
-    menu_locked = False
-    _refresh_all()
 
+def on_start():
+    resident.wakeup_time = None
+    resident.enable_ui()
 
-def _load_tray_menu_config(safeeyes_config) -> dict:
-    for plugin in safeeyes_config.get("plugins"):
-        if plugin["id"] == "trayicon":
-            return dict(plugin.get("settings", {}))
 
-    config_path = os.path.join(utility.SYSTEM_PLUGINS_DIR, "trayicon", "config.json")
-    config = utility.load_json(config_path) or {}
-    settings = {}
-    for setting in config.get("settings", []):
-        settings[setting["id"]] = setting["default"]
-    return settings
+def on_stop():
+    resident.disable_ui()
 
 
-def _ensure_notify() -> None:
-    global notify_initialized
-    if notify_initialized:
-        return
+def on_activate():
+    """Show the notification again when Safe Eyes is launched again."""
+    if resident.sni_service.is_mobile:
+        resident.sni_service.refresh()
 
-    Notify.init(APP_ID)
-    notify_initialized = True
 
+def disable():
+    global resident
+    if resident is not None:
+        resident.unregister()
+        resident = None
 
-def _shutdown_notification() -> None:
-    global notification
-    global notify_initialized
-    global server_caps
-    global fallback_mode
-    global options_window
-    global resume_timeout_id
-    global refresh_timeout_id
-    global last_notification_payload
-    global reopen_timeout_id
 
-    _close_notification()
-    if notify_initialized:
-        Notify.uninit()
-        notify_initialized = False
-    if options_window is not None:
-        options_window.destroy()
-        options_window = None
-    if resume_timeout_id is not None:
-        GLib.source_remove(resume_timeout_id)
-        resume_timeout_id = None
-    if refresh_timeout_id is not None:
-        GLib.source_remove(refresh_timeout_id)
-        refresh_timeout_id = None
-    if reopen_timeout_id is not None:
-        GLib.source_remove(reopen_timeout_id)
-        reopen_timeout_id = None
-    notification = None
-    server_caps = None
-    fallback_mode = False
-    last_notification_payload = None
-
-
-def _close_notification() -> None:
-    global notification
-    global suppress_reopen
-
-    if notification is None:
-        return
-
-    try:
-        suppress_reopen = True
-        notification.close()
-    except BaseException:
-        pass
-    finally:
-        suppress_reopen = False
-
-
-def _get_server_caps() -> set[str]:
-    global server_caps
-
-    if server_caps is not None:
-        return server_caps
-
-    try:
-        caps = Notify.get_server_caps() or []
-    except BaseException:
-        caps = []
-
-    server_caps = {str(cap) for cap in caps}
-    return server_caps
-
-
-def _create_notification() -> Notify.Notification:
-    resident_notification = Notify.Notification.new(
-        "Safe Eyes", "", icon="io.github.slgobinath.SafeEyes-enabled"
-    )
-    resident_notification.connect("closed", _on_notification_closed)
-    caps = _get_server_caps()
-    resident_notification.set_hint(
-        "desktop-entry", GLib.Variant("s", "io.github.slgobinath.SafeEyes")
-    )
-
-    if _uses_temporary_mobile_notification():
-        resident_notification.set_timeout(MOBILE_NOTIFICATION_TIMEOUT_MS)
-        resident_notification.set_hint("resident", GLib.Variant("b", True))
-        if _uses_temporary_phosh_notification():
-            resident_notification.set_hint(
-                "x-phosh-fb-profile", GLib.Variant("s", "quiet")
-            )
-    elif not fallback_mode:
-        resident_notification.set_timeout(Notify.EXPIRES_NEVER)
-        resident_notification.set_hint("resident", GLib.Variant("b", True))
-
-    if "actions" in caps:
-        resident_notification.add_action(
-            "options", _("Options"), _on_options, None, None
-        )
-        resident_notification.add_action("quit", _("Quit"), _on_quit, None, None)
-
-    return resident_notification
-
-
-def _uses_temporary_phosh_notification() -> bool:
-    return context is not None and context.desktop == "phosh"
-
-
-def _uses_temporary_mobile_notification() -> bool:
-    return context is not None and context.desktop in {
-        "phosh",
-        "plasma-mobile",
-        "sxmo",
-    }
-
-
-def _refresh_all() -> None:
-    utility.execute_main_thread(_schedule_refresh_ui)
-
-
-def _schedule_refresh_ui(delay_ms: int = REFRESH_DEBOUNCE_MS) -> None:
-    global refresh_timeout_id
-
-    if refresh_timeout_id is not None:
-        GLib.source_remove(refresh_timeout_id)
-
-    refresh_timeout_id = GLib.timeout_add(delay_ms, _run_scheduled_refresh)
-
-
-def _run_scheduled_refresh() -> bool:
-    global refresh_timeout_id
-
-    refresh_timeout_id = None
-    _refresh_ui()
-    return GLib.SOURCE_REMOVE
-
-
-def _schedule_reopen_notification(delay_ms: int = REOPEN_DELAY_MS) -> None:
-    global reopen_timeout_id
-
-    if reopen_timeout_id is not None:
-        GLib.source_remove(reopen_timeout_id)
-
-    reopen_timeout_id = GLib.timeout_add(delay_ms, _run_reopen_notification)
-
-
-def _run_reopen_notification() -> bool:
-    global reopen_timeout_id
-    global notification
-    global last_notification_payload
-
-    reopen_timeout_id = None
-    notification = None
-    last_notification_payload = None
-    _refresh_all()
-    return GLib.SOURCE_REMOVE
-
-
-def _refresh_ui() -> None:
-    _refresh_notification()
-    if options_window is not None and options_window.get_visible():
-        options_window.refresh()
-
-
-def _refresh_notification() -> None:
-    global notification
-    global fallback_mode
-    global last_notification_payload
-
-    if context is None:
-        return
-
-    _ensure_notify()
-
-    if notification is None:
-        notification = _create_notification()
-
-    body = _build_body()
-    payload = (
-        "Safe Eyes",
-        body,
-        "io.github.slgobinath.SafeEyes-enabled",
-        fallback_mode,
-    )
-    if notification is not None and payload == last_notification_payload:
-        return
-
-    notification.update(payload[0], payload[1], payload[2])
-
-    try:
-        notification.show()
-        last_notification_payload = payload
-    except BaseException as error:
-        error_text = str(error)
-        if "ExcessNotificationGeneration" in error_text:
-            logging.warning(
-                "Resident notification rate-limited, retrying later: %s", error
-            )
-            _schedule_refresh_ui(RATE_LIMIT_RETRY_MS)
-            return
-
-        if not fallback_mode:
-            logging.warning(
-                "Resident notification failed, retrying with basic notification: %s",
-                error,
-            )
-            fallback_mode = True
-            _close_notification()
-            notification = _create_notification()
-            notification.update(payload[0], payload[1], payload[2])
-            try:
-                notification.show()
-                last_notification_payload = (payload[0], payload[1], payload[2], True)
-                return
-            except BaseException as fallback_error:
-                fallback_error_text = str(fallback_error)
-                if "ExcessNotificationGeneration" in fallback_error_text:
-                    logging.warning(
-                        "Resident notification rate-limited after fallback, "
-                        "retrying later: %s",
-                        fallback_error,
-                    )
-                    _schedule_refresh_ui(RATE_LIMIT_RETRY_MS)
-                    return
-                logging.error(
-                    "Failed to show the resident notification: %s", fallback_error
-                )
-                return
-
-        logging.error("Failed to show the resident notification: %s", error)
-
-
-def _on_notification_closed(closed_notification) -> None:
-    global notification
-    global last_notification_payload
-
-    if notification is not closed_notification:
-        return
-
-    reason = closed_notification.get_closed_reason()
-    notification = None
-    last_notification_payload = None
-
-    if suppress_reopen:
-        return
-
-    if _uses_temporary_mobile_notification():
-        if reason == Notify.ClosedReason.DISMISSED:
-            _schedule_reopen_notification()
-        return
-
-    if reason != Notify.ClosedReason.API_REQUEST:
-        _schedule_reopen_notification()
-
-
-def _build_body() -> str:
-    if context is None:
-        return "Safe Eyes"
-
-    return build_info_message(
-        context,
-        active=is_active,
-        wakeup_time=wakeup_time,
-        next_break=_get_next_break_tuple(),
-    )
-
-
-def _get_next_break_tuple() -> typing.Optional[tuple[str, typing.Optional[str], bool]]:
-    if context is None or not (
-        context.api.has_breaks() and is_active and next_break_time
-    ):
-        return None
-
-    formatted_time: str = utility.format_time(context.api.get_break_time())
-    long_break_time = context.api.get_break_time(BreakType.LONG_BREAK)
-
-    if long_break_time:
-        formatted_long_time: str = utility.format_time(long_break_time)
-        if formatted_long_time == formatted_time:
-            return (formatted_long_time, formatted_long_time, True)
-        return (formatted_time, formatted_long_time, False)
-
-    return (formatted_time, None, False)
-
-
-def _get_menu_items() -> list[dict]:
-    if context is None:
-        return []
-
-    items = build_menu_items(
-        context,
-        tray_menu_config,
-        _ResidentMenuCallbacks(),
-        active=is_active,
-        wakeup_time=wakeup_time,
-        menu_locked=menu_locked,
-        next_break=_get_next_break_tuple(),
-    )
-    return [item for item in items if item.get("id") != 8]
-
-
-class _ResidentMenuCallbacks:
-    def on_enable_clicked(self) -> None:
-        global wakeup_time
-        global resume_timeout_id
-
-        if not is_active or wakeup_time is not None:
-            wakeup_time = None
-            if resume_timeout_id is not None:
-                GLib.source_remove(resume_timeout_id)
-                resume_timeout_id = None
-            if context is not None:
-                context.api.enable_safeeyes()
-            _refresh_all()
-
-    def on_disable_clicked(self, time_to_wait: int) -> None:
-        global wakeup_time
-        global resume_timeout_id
-
-        if resume_timeout_id is not None:
-            GLib.source_remove(resume_timeout_id)
-            resume_timeout_id = None
-
-        if time_to_wait <= 0:
-            wakeup_time = None
-            if context is not None:
-                context.api.disable_safeeyes(_("Disabled until restart"))
-        else:
-            wakeup_time = datetime.datetime.now() + datetime.timedelta(
-                minutes=time_to_wait
-            )
-            if context is not None:
-                context.api.disable_safeeyes(
-                    _("Disabled until %s") % utility.format_time(wakeup_time)
-                )
-            resume_timeout_id = GLib.timeout_add_seconds(
-                time_to_wait * 60, _resume_safeeyes
-            )
-        _refresh_all()
-
-    def on_manual_break_clicked(self, break_type: typing.Optional[BreakType]) -> None:
-        if context is not None:
-            context.api.take_break(break_type)
-
-    def show_settings(self) -> None:
-        if context is not None:
-            context.api.show_settings()
-
-    def show_about(self) -> None:
-        if context is not None:
-            context.api.show_about()
-
-    def quit_safe_eyes(self) -> None:
-        if context is not None:
-            context.api.quit()
-
-
-def _show_options_window() -> None:
-    global options_window
-
-    if options_window is None:
-        options_window = ResidentOptionsWindow()
-    else:
-        options_window.refresh()
-
-    options_window.present()
-
-
-def _resume_safeeyes() -> bool:
-    global wakeup_time
-    global resume_timeout_id
-
-    wakeup_time = None
-    resume_timeout_id = None
-
-    if context is not None:
-        context.api.enable_safeeyes()
-
-    _refresh_all()
-    return GLib.SOURCE_REMOVE
-
-
-def _on_options(notification_obj, action, user_data=None, *extra_args) -> None:
-    del notification_obj, action, user_data, extra_args
-    utility.execute_main_thread(_show_options_window)
-
-
-def _on_quit(notification_obj, action, user_data=None, *extra_args) -> None:
-    del notification_obj, action, user_data, extra_args
-
-    if context is not None:
-        context.api.quit()
+def on_exit():
+    disable()
