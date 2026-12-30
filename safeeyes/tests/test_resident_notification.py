@@ -77,6 +77,35 @@ def test_notification_shows_new_break_time_after_suspend(monkeypatch, notify):
     assert tray.tray_icon is None
 
 
+@pytest.mark.parametrize(
+    ("reason", "reopens"),
+    [("EXPIRED", False), ("DISMISSED", True), ("API_REQUEST", True)],
+)
+def test_notification_reopens_when_closed_by_the_user(notify, reason, reopens):
+    # Phosh reports a swipe as API_REQUEST, and "clear all" as DISMISSED
+    notify.Notification.new.side_effect = lambda *_args: mock.MagicMock()
+    context = mock.MagicMock(desktop="phosh")
+    service = resident_notification.NotificationService(context, [{"label": "text"}])
+    service.refresh()
+    shown = service.notification
+    shown.get_closed_reason.return_value = getattr(notify.ClosedReason, reason)
+
+    service._on_closed(shown)
+    assert (service.notification is not None) == reopens
+
+
+def test_notification_closed_by_safe_eyes_stays_closed(notify):
+    context = mock.MagicMock(desktop="phosh")
+    service = resident_notification.NotificationService(context, [{"label": "text"}])
+    service.refresh()
+    shown = service.notification
+    shown.get_closed_reason.return_value = notify.ClosedReason.API_REQUEST
+
+    service.unregister()
+    service._on_closed(shown)
+    assert service.notification is None
+
+
 def test_removed_plugin_does_not_duplicate_the_next_one(monkeypatch, tmp_path):
     monkeypatch.setattr(utility, "USER_PLUGINS_DIR", str(tmp_path))
     config = utility.load_json(utility.SYSTEM_CONFIG_FILE_PATH)

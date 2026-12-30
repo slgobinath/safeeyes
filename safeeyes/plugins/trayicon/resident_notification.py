@@ -194,7 +194,9 @@ class NotificationService:
         self.notification = None
         reason = notification.get_closed_reason()
         if self.is_mobile:
-            reopen = reason == Notify.ClosedReason.DISMISSED
+            # Phosh reports a swipe as API_REQUEST. Notifications closed by Safe Eyes
+            # itself are already ignored above.
+            reopen = reason != Notify.ClosedReason.EXPIRED
         else:
             reopen = reason != Notify.ClosedReason.API_REQUEST
         if reopen:
