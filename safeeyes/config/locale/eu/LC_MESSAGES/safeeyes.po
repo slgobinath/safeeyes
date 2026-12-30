@@ -453,8 +453,12 @@ msgid "Show a tray icon in the notification area"
 msgstr "Erakutsi erretiluko ikonoa jakinarazpenen eremuan"
 
 #: plugins/trayicon
-msgid "Show next break time in tray icon"
-msgstr "Erakutsi hurrengo etenaldia erretiluko ikonoan"
+msgid "Show next break time in tray icon tooltip"
+msgstr ""
+
+#: plugins/trayicon
+msgid "Show only long break time in tray icon tooltip"
+msgstr ""
 
 #: plugins/trayicon
 msgid "Allow disabling Safe Eyes"
@@ -662,6 +666,9 @@ msgstr ""
 
 msgid "Cancel"
 msgstr ""
+
+#~ msgid "Show next break time in tray icon"
+#~ msgstr "Erakutsi hurrengo etenaldia erretiluko ikonoan"
 
 # Commandline arg description
 #~ msgid "print the status of running safeeyes instance and exit"

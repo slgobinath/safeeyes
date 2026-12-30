@@ -452,8 +452,12 @@ msgid "Show a tray icon in the notification area"
 msgstr "Hiện biểu tượng ở khu vực thông báo"
 
 #: plugins/trayicon
-msgid "Show next break time in tray icon"
-msgstr "Hiện thời gian nghỉ tiếp theo ở biểu tượng khay"
+msgid "Show next break time in tray icon tooltip"
+msgstr ""
+
+#: plugins/trayicon
+msgid "Show only long break time in tray icon tooltip"
+msgstr ""
 
 #: plugins/trayicon
 msgid "Allow disabling Safe Eyes"
@@ -658,6 +662,9 @@ msgstr ""
 
 msgid "Cancel"
 msgstr ""
+
+#~ msgid "Show next break time in tray icon"
+#~ msgstr "Hiện thời gian nghỉ tiếp theo ở biểu tượng khay"
 
 # Settings dialog
 #~ msgid "Keyboard shortcuts disabled period (in seconds)"

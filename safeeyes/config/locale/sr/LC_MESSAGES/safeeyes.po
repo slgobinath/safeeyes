@@ -456,8 +456,12 @@ msgid "Show a tray icon in the notification area"
 msgstr "Покажите иконицу на панелу у Обавештењима"
 
 #: plugins/trayicon
-msgid "Show next break time in tray icon"
-msgstr "Покажите време следеће паузе на иконици на панелу"
+msgid "Show next break time in tray icon tooltip"
+msgstr ""
+
+#: plugins/trayicon
+msgid "Show only long break time in tray icon tooltip"
+msgstr ""
 
 #: plugins/trayicon
 msgid "Allow disabling Safe Eyes"
@@ -668,6 +672,9 @@ msgstr ""
 
 msgid "Cancel"
 msgstr ""
+
+#~ msgid "Show next break time in tray icon"
+#~ msgstr "Покажите време следеће паузе на иконици на панелу"
 
 # Settings dialog
 #~ msgid "Keyboard shortcuts disabled period (in seconds)"

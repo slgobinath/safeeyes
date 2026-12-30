@@ -457,8 +457,12 @@ msgid "Show a tray icon in the notification area"
 msgstr "Pictogram tonen in systeemvak"
 
 #: plugins/trayicon
-msgid "Show next break time in tray icon"
-msgstr "Volgende pauzetijd tonen op systeemvakpictogram"
+msgid "Show next break time in tray icon tooltip"
+msgstr ""
+
+#: plugins/trayicon
+msgid "Show only long break time in tray icon tooltip"
+msgstr ""
 
 #: plugins/trayicon
 msgid "Allow disabling Safe Eyes"
@@ -674,6 +678,9 @@ msgstr "Toepassen"
 
 msgid "Cancel"
 msgstr "Annuleren"
+
+#~ msgid "Show next break time in tray icon"
+#~ msgstr "Volgende pauzetijd tonen op systeemvakpictogram"
 
 # Commandline arg description
 #~ msgid "print the status of running safeeyes instance and exit"
