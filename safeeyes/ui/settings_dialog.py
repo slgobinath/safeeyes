@@ -113,7 +113,10 @@ class SettingsDialog(Gtk.ApplicationWindow):
         self.dropdown_pages.set_expression(
             Gtk.PropertyExpression.new(Gtk.StackPage, None, "title")
         )
-        self.dropdown_pages.set_model(self.stack.get_pages())
+        # The type stubs leave out that the pages are a list model too.
+        self.dropdown_pages.set_model(
+            typing.cast(Gio.ListModel, self.stack.get_pages())
+        )
         # GTK overwrites the default size once the window is shown.
         self.page_buttons_width, _height = self.get_default_size()
         self.connect("realize", self.__on_realize)
@@ -123,13 +126,15 @@ class SettingsDialog(Gtk.ApplicationWindow):
 
     def __on_realize(self, _widget: Gtk.Widget) -> None:
         surface = self.get_surface()
+        if surface is None:
+            return
         display = surface.get_display()
         # Wayland only knows the monitor once the window is on screen, so start
         # with the first one and correct it in enter-monitor.
         monitor = display.get_monitor_at_surface(
             surface
         ) or display.get_monitors().get_item(0)
-        if monitor is not None:
+        if isinstance(monitor, Gdk.Monitor):
             self.__update_page_switcher(monitor)
         surface.connect(
             "enter-monitor",
@@ -140,17 +145,15 @@ class SettingsDialog(Gtk.ApplicationWindow):
         """Use a dropdown when the monitor is too narrow for the page buttons."""
         narrow = monitor.get_geometry().width < self.page_buttons_width
         if narrow:
-            pages = self.stack.get_pages()
-            for position in range(pages.get_n_items()):
-                if pages.is_selected(position):
-                    self.dropdown_pages.set_selected(position)
+            selected = self.stack.get_pages().get_selection()
+            self.dropdown_pages.set_selected(selected.get_minimum())
         self.stack_switcher.set_visible(not narrow)
         self.dropdown_pages.set_visible(narrow)
 
     @Gtk.Template.Callback()
     def on_page_selected(self, dropdown: Gtk.DropDown, _param) -> None:
         page = dropdown.get_selected_item()
-        if page is not None:
+        if isinstance(page, Gtk.StackPage):
             self.stack.set_visible_child(page.get_child())
 
     def __initialize(self, config: Config) -> None:
