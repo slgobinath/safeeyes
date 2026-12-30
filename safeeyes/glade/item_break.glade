@@ -31,6 +31,8 @@
     <property name="vexpand">0</property>
     <child>
       <object class="GtkLabel" id="lbl_name">
+        <property name="wrap">1</property>
+        <property name="wrap-mode">word-char</property>
         <property name="visible">1</property>
         <property name="valign">center</property>
         <property name="label">label</property>
