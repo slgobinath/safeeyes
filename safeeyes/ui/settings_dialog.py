@@ -683,6 +683,7 @@ class PluginItem(Gtk.Box):
         self.on_properties = on_properties
         self.on_plugin_enabled_changed = on_plugin_enabled_changed
         self.plugin_config = plugin_config
+        self.mandatory = plugin_config.get("mandatory", False)
 
         self.lbl_plugin_name.set_label(_(plugin_config["meta"]["name"]))
         self.switch_enable.set_active(plugin_config["enabled"])
@@ -703,20 +704,26 @@ class PluginItem(Gtk.Box):
             if plugin_config["enabled"]:
                 self.btn_disable_errored.set_visible(True)
         else:
-            self.lbl_plugin_description.set_label(
-                _(plugin_config["meta"]["description"])
-            )
+            description = _(plugin_config["meta"]["description"])
+            if self.mandatory:
+                description += " " + _("Managed automatically for this desktop env.")
+            self.lbl_plugin_description.set_label(description)
             if plugin_config["settings"]:
                 self.btn_properties.set_sensitive(True)
             else:
                 self.btn_properties.set_sensitive(False)
+            if self.mandatory:
+                self.switch_enable.set_sensitive(False)
 
         if plugin_config["icon"]:
             self.img_plugin_icon.set_from_file(plugin_config["icon"])
 
     @Gtk.Template.Callback()
     def on_switch_enable_activated(self, switch, _pspec) -> None:
-        self.on_plugin_enabled_changed(self.switch_enable.get_active())
+        # The switch of a mandatory plugin is always on, which must not overwrite
+        # the user's saved choice.
+        if not self.mandatory:
+            self.on_plugin_enabled_changed(self.switch_enable.get_active())
 
     @Gtk.Template.Callback()
     def on_disable_errored(self, button) -> None:
