@@ -54,7 +54,7 @@ dev = [
     {include-group = "types"},
 ]
 lint = [
-    "ruff==0.11.2"
+    "ruff==0.17.8"
 ]
 scripts = [
     "polib==1.2.0"
