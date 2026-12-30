@@ -32,7 +32,7 @@ class TestBreak:
             time=15,
             duration=15,
             image=None,
-            plugins={},
+            plugins=[],
         )
 
         assert b.is_short_break()
@@ -45,7 +45,7 @@ class TestBreak:
             time=75,
             duration=60,
             image=None,
-            plugins={},
+            plugins=[],
         )
 
         assert not b.is_short_break()

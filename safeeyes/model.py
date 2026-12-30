@@ -57,7 +57,7 @@ class Break:
     time: int
     duration: int
     image: typing.Optional[str]  # path
-    plugins: typing.Optional[dict]
+    plugins: typing.Optional[list[str]]
 
     def __init__(
         self,
@@ -66,7 +66,7 @@ class Break:
         time: int,
         duration: int,
         image: typing.Optional[str],
-        plugins: typing.Optional[dict],
+        plugins: typing.Optional[list[str]],
     ):
         self.type = break_type
         self.name = name
