@@ -50,7 +50,7 @@ SNI_NODE_INFO = Gio.DBusNodeInfo.new_for_xml(
         <property name="IconThemePath" type="s" access="read"/>
         <property name="Status" type="s" access="read"/>
         <signal name="NewIcon"/>
-        <signal name="NewTooltip"/>
+        <signal name="NewToolTip"/>
 
         <method name="ProvideXdgActivationToken">
             <arg name="token" type="s" direction="in"/>
@@ -459,7 +459,7 @@ class StatusNotifierItemService(DBusService):
     def set_tooltip(self, title, description):
         self.ToolTip = ("", [], title, description)
 
-        self.emit_signal("NewTooltip")
+        self.emit_signal("NewToolTip")
 
     def set_xayatanalabel(self, label):
         self.XAyatanaLabel = label
