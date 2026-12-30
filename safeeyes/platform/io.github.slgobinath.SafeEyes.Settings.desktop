@@ -8,3 +8,4 @@ StartupNotify=false
 Terminal=false
 Type=Application
 Categories=Utility;
+X-Purism-FormFactor=Workstation;Mobile;
