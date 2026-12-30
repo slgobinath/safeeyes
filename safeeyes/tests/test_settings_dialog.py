@@ -63,13 +63,16 @@ def test_ok_apply_cancel_row_is_not_sized_by_its_widest_button():
     assert not enabled(buttons, "homogeneous")
 
 
-def test_break_and_plugin_rows_wrap():
+def test_break_plugin_and_plugin_setting_rows_wrap():
     for template, label_ids in (
         ("item_break.glade", ["lbl_name"]),
         (
             "item_plugin.glade",
             ["lbl_plugin_name", "lbl_plugin_description", "lbl_plugin_extra_link"],
         ),
+        ("item_int.glade", ["lbl_name"]),
+        ("item_text.glade", ["lbl_name"]),
+        ("item_bool.glade", ["lbl_name"]),
     ):
         tree = ElementTree.parse(GLADE / template)
         for label_id in label_ids:
@@ -77,3 +80,13 @@ def test_break_and_plugin_rows_wrap():
             assert label is not None
             assert enabled(label, "wrap")
             assert label.findtext("property[@name='wrap-mode']") == "word-char"
+
+
+def test_plugin_setting_rows_give_the_label_the_free_width():
+    for template in ("item_int.glade", "item_text.glade", "item_bool.glade"):
+        row = ElementTree.parse(GLADE / template).find("template")
+        assert row is not None
+        assert not enabled(row, "homogeneous")
+        label = row.find(".//object[@id='lbl_name']")
+        assert label is not None
+        assert enabled(label, "hexpand")

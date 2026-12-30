@@ -33,7 +33,6 @@
     <property name="margin-top">5</property>
     <property name="margin-bottom">5</property>
     <property name="spacing">10</property>
-    <property name="homogeneous">1</property>
     <child>
       <object class="GtkLabel" id="lbl_name">
         <property name="halign">start</property>
@@ -41,6 +40,9 @@
         <property name="valign">center</property>
         <property name="label">label</property>
         <property name="xalign">0</property>
+        <property name="hexpand">1</property>
+        <property name="wrap">1</property>
+        <property name="wrap-mode">word-char</property>
       </object>
     </child>
     <child>
