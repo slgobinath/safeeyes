@@ -455,8 +455,12 @@ msgid "Show a tray icon in the notification area"
 msgstr "Показывать иконку в трее в области уведомления"
 
 #: plugins/trayicon
-msgid "Show next break time in tray icon"
-msgstr "Показывать время до следующего перерыва на иконке в трее"
+msgid "Show next break time in tray icon tooltip"
+msgstr ""
+
+#: plugins/trayicon
+msgid "Show only long break time in tray icon tooltip"
+msgstr ""
 
 #: plugins/trayicon
 msgid "Allow disabling Safe Eyes"
@@ -674,6 +678,9 @@ msgstr ""
 
 msgid "Cancel"
 msgstr ""
+
+#~ msgid "Show next break time in tray icon"
+#~ msgstr "Показывать время до следующего перерыва на иконке в трее"
 
 # Commandline arg description
 #~ msgid "print the status of running safeeyes instance and exit"

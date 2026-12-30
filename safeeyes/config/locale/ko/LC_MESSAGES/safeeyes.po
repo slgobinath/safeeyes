@@ -447,8 +447,12 @@ msgid "Show a tray icon in the notification area"
 msgstr "알림 영역에 트레이 아이콘 표시"
 
 #: plugins/trayicon
-msgid "Show next break time in tray icon"
-msgstr "트레이 아이콘에 다음 휴식 시간 표시"
+msgid "Show next break time in tray icon tooltip"
+msgstr ""
+
+#: plugins/trayicon
+msgid "Show only long break time in tray icon tooltip"
+msgstr ""
 
 #: plugins/trayicon
 msgid "Allow disabling Safe Eyes"
@@ -653,6 +657,9 @@ msgstr ""
 
 msgid "Cancel"
 msgstr ""
+
+#~ msgid "Show next break time in tray icon"
+#~ msgstr "트레이 아이콘에 다음 휴식 시간 표시"
 
 # Commandline arg description
 #~ msgid "print the status of running safeeyes instance and exit"

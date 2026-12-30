@@ -452,8 +452,12 @@ msgid "Show a tray icon in the notification area"
 msgstr "Mostrar um ícone de bandeja na área de notificação"
 
 #: plugins/trayicon
-msgid "Show next break time in tray icon"
-msgstr "Mostrar o horário da próxima pausa no ícone de bandeja"
+msgid "Show next break time in tray icon tooltip"
+msgstr ""
+
+#: plugins/trayicon
+msgid "Show only long break time in tray icon tooltip"
+msgstr ""
 
 #: plugins/trayicon
 msgid "Allow disabling Safe Eyes"
@@ -667,6 +671,9 @@ msgstr ""
 
 msgid "Cancel"
 msgstr ""
+
+#~ msgid "Show next break time in tray icon"
+#~ msgstr "Mostrar o horário da próxima pausa no ícone de bandeja"
 
 # Commandline arg description
 #~ msgid "print the status of running safeeyes instance and exit"

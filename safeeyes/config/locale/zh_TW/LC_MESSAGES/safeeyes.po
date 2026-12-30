@@ -449,8 +449,12 @@ msgid "Show a tray icon in the notification area"
 msgstr "在通知區域顯示系統匣圖示"
 
 #: plugins/trayicon
-msgid "Show next break time in tray icon"
-msgstr "在系統匣圖示中顯示下次休息時間"
+msgid "Show next break time in tray icon tooltip"
+msgstr ""
+
+#: plugins/trayicon
+msgid "Show only long break time in tray icon tooltip"
+msgstr ""
 
 #: plugins/trayicon
 msgid "Allow disabling Safe Eyes"
@@ -657,6 +661,9 @@ msgstr "套用"
 
 msgid "Cancel"
 msgstr "取消"
+
+#~ msgid "Show next break time in tray icon"
+#~ msgstr "在系統匣圖示中顯示下次休息時間"
 
 # Settings dialog
 #~ msgid "Keyboard shortcuts disabled period (in seconds)"

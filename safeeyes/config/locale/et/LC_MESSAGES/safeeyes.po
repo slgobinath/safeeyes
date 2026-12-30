@@ -450,8 +450,12 @@ msgid "Show a tray icon in the notification area"
 msgstr "Paneeliikooni näitamine teavitusalas"
 
 #: plugins/trayicon
-msgid "Show next break time in tray icon"
-msgstr "Näita järgmise pausi aega paneeliikooni kõrval"
+msgid "Show next break time in tray icon tooltip"
+msgstr ""
+
+#: plugins/trayicon
+msgid "Show only long break time in tray icon tooltip"
+msgstr ""
 
 #: plugins/trayicon
 msgid "Allow disabling Safe Eyes"
@@ -668,6 +672,9 @@ msgstr "Rakenda"
 
 msgid "Cancel"
 msgstr "Katkesta"
+
+#~ msgid "Show next break time in tray icon"
+#~ msgstr "Näita järgmise pausi aega paneeliikooni kõrval"
 
 # Commandline arg description
 #~ msgid "print the status of running safeeyes instance and exit"

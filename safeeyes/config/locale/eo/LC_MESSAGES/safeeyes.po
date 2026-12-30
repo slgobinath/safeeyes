@@ -450,8 +450,12 @@ msgid "Show a tray icon in the notification area"
 msgstr "Montri travan bildsimbolon en la sciiga zono"
 
 #: plugins/trayicon
-msgid "Show next break time in tray icon"
-msgstr "Montri sekvan tempon de paŭzo en pleta bildeto"
+msgid "Show next break time in tray icon tooltip"
+msgstr ""
+
+#: plugins/trayicon
+msgid "Show only long break time in tray icon tooltip"
+msgstr ""
 
 #: plugins/trayicon
 msgid "Allow disabling Safe Eyes"
@@ -659,6 +663,9 @@ msgstr ""
 
 msgid "Cancel"
 msgstr ""
+
+#~ msgid "Show next break time in tray icon"
+#~ msgstr "Montri sekvan tempon de paŭzo en pleta bildeto"
 
 # Commandline arg description
 #~ msgid "print the status of running safeeyes instance and exit"

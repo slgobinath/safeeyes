@@ -459,8 +459,12 @@ msgid "Show a tray icon in the notification area"
 msgstr "Afficher une icône dans la zone de notification"
 
 #: plugins/trayicon
-msgid "Show next break time in tray icon"
-msgstr "Afficher l’heure de la prochaine pause dans l’icône de notification"
+msgid "Show next break time in tray icon tooltip"
+msgstr ""
+
+#: plugins/trayicon
+msgid "Show only long break time in tray icon tooltip"
+msgstr ""
 
 #: plugins/trayicon
 msgid "Allow disabling Safe Eyes"
@@ -677,6 +681,9 @@ msgstr ""
 
 msgid "Cancel"
 msgstr ""
+
+#~ msgid "Show next break time in tray icon"
+#~ msgstr "Afficher l’heure de la prochaine pause dans l’icône de notification"
 
 # Commandline arg description
 #~ msgid "print the status of running safeeyes instance and exit"

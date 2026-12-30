@@ -452,8 +452,12 @@ msgid "Show a tray icon in the notification area"
 msgstr "அறிவிப்பு பகுதியில் Safe Eyes சின்னம்"
 
 #: plugins/trayicon
-msgid "Show next break time in tray icon"
-msgstr "அடுத்த இடைவேளை நேரத்தை Safe Eyes சின்னத்திற்கு அருகில் காண்பிக்கவும்"
+msgid "Show next break time in tray icon tooltip"
+msgstr ""
+
+#: plugins/trayicon
+msgid "Show only long break time in tray icon tooltip"
+msgstr ""
 
 #: plugins/trayicon
 msgid "Allow disabling Safe Eyes"
@@ -666,6 +670,9 @@ msgstr ""
 
 msgid "Cancel"
 msgstr ""
+
+#~ msgid "Show next break time in tray icon"
+#~ msgstr "அடுத்த இடைவேளை நேரத்தை Safe Eyes சின்னத்திற்கு அருகில் காண்பிக்கவும்"
 
 # Settings dialog
 #~ msgid "Keyboard shortcuts disabled period (in seconds)"
