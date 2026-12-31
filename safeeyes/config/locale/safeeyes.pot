@@ -335,7 +335,7 @@ msgid "Do Not Disturb"
 msgstr ""
 
 # plugin/donotdisturb
-msgid "Skip break if the active window is in fullscreen mode"
+msgid "Skip breaks if the active window is in fullscreen mode or the screen is being shared"
 msgstr ""
 
 # plugin/donotdisturb
@@ -352,6 +352,10 @@ msgstr ""
 
 # plugin/donotdisturb
 msgid "Do not disturb while on battery"
+msgstr ""
+
+# plugin/donotdisturb
+msgid "Do not disturb while sharing the screen (Wayland only, requires PipeWire)"
 msgstr ""
 
 # plugin/healthstats
@@ -550,13 +554,6 @@ msgstr ""
 # plugin/limitconsecutiveskipping
 #, python-format
 msgid "Skipped or postponed %(num)d/%(allowed)d breaks in a row"
-msgstr ""
-
-# plugin/screenshare
-msgid "Disable on Screen Sharing"
-msgstr ""
-
-msgid "Skip break if some app is sharing screen"
 msgstr ""
 
 # safeeyes/platform/io.github.slgobinath.SafeEyes.desktop

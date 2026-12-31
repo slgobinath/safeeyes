@@ -138,7 +138,7 @@ Ensure to meet the following dependencies:
 - `python3-croniter`
 - `python3-packaging`
 - `python3-xlib` (required on x11)
-- **Optional**: `pipewire`/`pipewire-tools`/`pipewire-utils` (depending on the distro) for providing `pw-dump` tool. This is for the "Disable on Screen Sharing" plugin.
+- **Optional**: `pw-dump` (for the "Do Not Disturb" plugin, to detect screen sharing in Wayland). Depending on the distribution, it is part of `pipewire-bin`, `pipewire-utils`, `pipewire-tools` or `pipewire`.
 - **Optional**: Either `python3-pywayland` (for "smartpause" plugin in Wayland) or `xprintidle` (for "smartpause" plugin in x11).
 
 **To install Safe Eyes from PyPI:**
