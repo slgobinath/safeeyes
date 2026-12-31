@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "POT-Creation-Date: \n"
-"PO-Revision-Date: 2026-11-14 08:35+0000\n"
+"PO-Revision-Date: 2026-12-31 00:01+0000\n"
 "Last-Translator: Priit Jõerüüt <jrthwlate@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Estonian <https://hosted.weblate.org/projects/safe-eyes/"
 "translations/et/>\n"
@@ -15,7 +15,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.12.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 # Short break
 msgid "Gently close your eyes"
@@ -451,11 +451,11 @@ msgstr "Paneeliikooni näitamine teavitusalas"
 
 #: plugins/trayicon
 msgid "Show next break time in tray icon tooltip"
-msgstr ""
+msgstr "Näita järgmise puhkepausi aega süsteemisalve ikooni kohtvihjes"
 
 #: plugins/trayicon
 msgid "Show only long break time in tray icon tooltip"
-msgstr ""
+msgstr "Näita järgmise pika puhkepausi aega süsteemisalve ikooni kohtvihjes"
 
 #: plugins/trayicon
 msgid "Allow disabling Safe Eyes"
