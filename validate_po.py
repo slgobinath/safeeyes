@@ -113,7 +113,7 @@ def validate_placeholders(message: str) -> bool:
 def get_placeholders(message: str) -> tuple:
     percents = re.finditer(r"%(?P<name>\(\w+\))?(?P<format>[a-z])", message)
 
-    unnamed = defaultdict(int)
+    unnamed: defaultdict[str, int] = defaultdict(int)
     named = set()
     for percent in percents:
         if percent.group("name"):

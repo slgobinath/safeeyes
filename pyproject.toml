@@ -54,21 +54,21 @@ dev = [
     {include-group = "types"},
 ]
 lint = [
-    "ruff==0.11.2"
+    "ruff==0.17.8"
 ]
 scripts = [
     "polib==1.2.0"
 ]
 types = [
-    "mypy==1.15.0",
-    "PyGObject-stubs==2.13.0",
-    "types-croniter==5.0.1.20250322",
-    "types-python-xlib==0.33.0.20240407",
+    "mypy==2.5.0",
+    "PyGObject-stubs==2.20.0",
+    "types-croniter==8.0.1.20261229",
+    "types-python-xlib==0.33.0.20261229",
     {include-group = "tests"},
 ]
 tests = [
-    "pytest==9.0.3",
-    "time-machine==2.16.0",
+    "pytest==9.2.0",
+    "time-machine==3.6.0",
 ]
 
 [tool.mypy]
