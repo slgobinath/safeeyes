@@ -412,6 +412,15 @@ class BreakScreen:
         """Close all the break screens."""
         for win in self.windows:
             win.stop_fade_in()
+
+            if self.context.is_wayland:
+                # GTK does not release the inhibitor when the window is destroyed.
+                # KWin then disconnects us with a protocol error once a new surface
+                # reuses the address of an old one. This must run before destroy().
+                surface = win.get_surface()
+                if surface is not None:
+                    typing.cast(Gdk.Toplevel, surface).restore_system_shortcuts()
+
             win.destroy()
         del self.windows[:]
 
