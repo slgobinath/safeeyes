@@ -1,0 +1,58 @@
+import os
+
+import pytest
+
+from safeeyes import utility
+from safeeyes.configuration import Config
+
+
+@pytest.fixture
+def autostart_dir(tmp_path, monkeypatch):
+    """Use a temporary home directory with an installed desktop file."""
+    desktop_file = tmp_path / "installed.desktop"
+    desktop_file.touch()
+    monkeypatch.setattr(utility, "HOME_DIRECTORY", str(tmp_path))
+    monkeypatch.setattr(utility, "SYSTEM_DESKTOP_FILE", str(desktop_file))
+    monkeypatch.setattr(utility, "is_flatpak", lambda: False)
+    directory = tmp_path / ".config" / "autostart"
+    directory.mkdir(parents=True)
+    return directory
+
+
+ENTRY = "io.github.slgobinath.SafeEyes.desktop"
+OBSOLETE_ENTRY = "safeeyes.desktop"
+
+
+def test_request_and_disable_autostart(autostart_dir):
+    Config.request_autostart()
+    assert os.readlink(autostart_dir / ENTRY) == utility.SYSTEM_DESKTOP_FILE
+
+    Config.disable_autostart()
+    assert os.listdir(autostart_dir) == []
+
+    # A normal start must not turn it on again
+    Config._create_startup_entry(force=False)
+    assert os.listdir(autostart_dir) == []
+
+
+def test_disable_autostart_removes_broken_and_obsolete_links(autostart_dir):
+    (autostart_dir / ENTRY).symlink_to("/nonexistent/new.desktop")
+    (autostart_dir / OBSOLETE_ENTRY).symlink_to("/nonexistent/old.desktop")
+
+    Config.disable_autostart()
+    assert os.listdir(autostart_dir) == []
+
+
+def test_broken_link_is_repaired(autostart_dir):
+    (autostart_dir / ENTRY).symlink_to("/nonexistent/new.desktop")
+
+    Config._create_startup_entry(force=False)
+    assert os.readlink(autostart_dir / ENTRY) == utility.SYSTEM_DESKTOP_FILE
+
+
+@pytest.mark.parametrize("force", [False, True])
+def test_obsolete_link_is_replaced(autostart_dir, force):
+    (autostart_dir / OBSOLETE_ENTRY).symlink_to(utility.SYSTEM_DESKTOP_FILE)
+
+    Config._create_startup_entry(force=force)
+    assert os.listdir(autostart_dir) == [ENTRY]

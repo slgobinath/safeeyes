@@ -302,35 +302,48 @@ class Config:
                 logging.error("Autostart was denied")
 
     @classmethod
-    def _create_startup_entry(cls, force: bool = False) -> None:
-        """Create start up entry for non-flatpak app."""
-        startup_dir_path = os.path.join(utility.HOME_DIRECTORY, ".config/autostart")
-        startup_entry = os.path.join(
-            startup_dir_path, "io.github.slgobinath.SafeEyes.desktop"
+    def _startup_entry_path(cls) -> str:
+        """Path of the start up entry for non-flatpak app."""
+        return os.path.join(
+            utility.HOME_DIRECTORY,
+            ".config/autostart",
+            "io.github.slgobinath.SafeEyes.desktop",
         )
 
-        create_link = False
+    @classmethod
+    def _obsolete_startup_entry_path(cls) -> str:
+        """Path of the start up entry used until Safe Eyes 2.1.5.
 
-        if force:
-            # if force is True, just create the link
+        https://github.com/slgobinath/safeeyes/commit/684d16265a48794bb3fd670da67283fe4e2f591b#diff-0863348c2143a4928518a4d3661f150ba86d042bf5320b462ea2e960c36ed275L398
+        """
+        return os.path.join(
+            os.path.dirname(cls._startup_entry_path()), "safeeyes.desktop"
+        )
+
+    @classmethod
+    def _create_startup_entry(cls, force: bool = False) -> None:
+        """Create start up entry for non-flatpak app."""
+        startup_entry = cls._startup_entry_path()
+        obsolete_entry = cls._obsolete_startup_entry_path()
+
+        # if force is True, just create the link
+        create_link = force
+
+        # if force is False, we want to avoid creating the startup symlink if it was
+        # manually deleted by the user, we want to create it only if a broken one is
+        # found
+        if os.path.islink(startup_entry) and not os.path.exists(startup_entry):
             create_link = True
-        else:
-            # if force is False, we want to avoid creating the startup symlink if it was
-            # manually deleted by the user, we want to create it only if a broken one is
-            # found
-            if os.path.islink(startup_entry):
-                # if the link exists, check if it is broken
-                try:
-                    os.stat(startup_entry)
-                except FileNotFoundError:
-                    # a FileNotFoundError will get thrown if the startup symlink is
-                    # broken
-                    create_link = True
+
+        if os.path.islink(obsolete_entry):
+            # if a link with the old naming exists, delete it and create a new one
+            create_link = True
+            utility.delete(obsolete_entry)
 
         if create_link:
             logging.debug(f"Creating startup entry at {startup_entry}")
             # Create the folder if not exist
-            utility.mkdir(startup_dir_path)
+            utility.mkdir(os.path.dirname(startup_entry))
 
             # Remove existing files
             utility.delete(startup_entry)
@@ -341,28 +354,10 @@ class Config:
             except OSError:
                 logging.error("Failed to create startup entry at %s" % startup_entry)
 
-        cls._cleanup_old_startup_entry()
-
     @classmethod
     def _remove_startup_entry(cls) -> None:
-        """Remove start up entry."""
-        startup_dir_path = os.path.join(utility.CONFIG_DIRECTORY, "autostart")
-        startup_entry = os.path.join(
-            startup_dir_path, "io.github.slgobinath.SafeEyes.desktop"
-        )
-
-        if os.path.exists(startup_entry):
-            utility.delete(startup_entry)
-
-        cls._cleanup_old_startup_entry()
-
-    @classmethod
-    def _cleanup_old_startup_entry(cls) -> None:
-        startup_dir_path = os.path.join(utility.CONFIG_DIRECTORY, "autostart")
-
-        # until Safe Eyes 2.1.5 the startup entry had another name
-        # https://github.com/slgobinath/safeeyes/commit/684d16265a48794bb3fd670da67283fe4e2f591b#diff-0863348c2143a4928518a4d3661f150ba86d042bf5320b462ea2e960c36ed275L398
-        obsolete_entry = os.path.join(startup_dir_path, "safeeyes.desktop")
-
-        if os.path.exists(obsolete_entry):
-            utility.delete(obsolete_entry)
+        """Remove start up entry for non-flatpak app."""
+        # utility.delete ignores missing files. Do not check os.path.exists first, it
+        # is False for broken symlinks, which would get repaired on the next start.
+        utility.delete(cls._startup_entry_path())
+        utility.delete(cls._obsolete_startup_entry_path())
