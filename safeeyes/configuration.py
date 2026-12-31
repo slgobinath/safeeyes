@@ -376,20 +376,9 @@ class Config:
         )
 
     @classmethod
-    def _obsolete_startup_entry_path(cls) -> str:
-        """Path of the start up entry used until Safe Eyes 2.1.5.
-
-        https://github.com/slgobinath/safeeyes/commit/684d16265a48794bb3fd670da67283fe4e2f591b#diff-0863348c2143a4928518a4d3661f150ba86d042bf5320b462ea2e960c36ed275L398
-        """
-        return os.path.join(
-            os.path.dirname(cls._startup_entry_path()), "safeeyes.desktop"
-        )
-
-    @classmethod
     def _create_startup_entry(cls, force: bool = False) -> None:
         """Create start up entry for non-flatpak app."""
         startup_entry = cls._startup_entry_path()
-        obsolete_entry = cls._obsolete_startup_entry_path()
 
         # if force is True, just create the link
         create_link = force
@@ -399,11 +388,6 @@ class Config:
         # found
         if os.path.islink(startup_entry) and not os.path.exists(startup_entry):
             create_link = True
-
-        if os.path.islink(obsolete_entry):
-            # if a link with the old naming exists, delete it and create a new one
-            create_link = True
-            cls._delete_startup_entry(obsolete_entry)
 
         if create_link:
             logging.debug(
@@ -425,11 +409,7 @@ class Config:
     @classmethod
     def _remove_startup_entry(cls) -> None:
         """Remove start up entry for non-flatpak app."""
-        cls._delete_startup_entry(cls._startup_entry_path())
-        cls._delete_startup_entry(cls._obsolete_startup_entry_path())
-
-    @classmethod
-    def _delete_startup_entry(cls, startup_entry: str) -> None:
+        startup_entry = cls._startup_entry_path()
         # Do not use os.path.exists here, it is False for broken symlinks, which would
         # get repaired on the next start.
         if os.path.lexists(startup_entry):

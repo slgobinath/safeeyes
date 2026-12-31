@@ -21,7 +21,6 @@ def autostart_dir(tmp_path, monkeypatch):
 
 
 ENTRY = "io.github.slgobinath.SafeEyes.desktop"
-OBSOLETE_ENTRY = "safeeyes.desktop"
 
 
 def test_request_and_disable_autostart(autostart_dir):
@@ -36,9 +35,8 @@ def test_request_and_disable_autostart(autostart_dir):
     assert os.listdir(autostart_dir) == []
 
 
-def test_disable_autostart_removes_broken_and_obsolete_links(autostart_dir):
+def test_disable_autostart_removes_broken_link(autostart_dir):
     (autostart_dir / ENTRY).symlink_to("/nonexistent/new.desktop")
-    (autostart_dir / OBSOLETE_ENTRY).symlink_to("/nonexistent/old.desktop")
 
     Config.disable_autostart()
     assert os.listdir(autostart_dir) == []
@@ -52,9 +50,9 @@ def test_changes_are_logged(autostart_dir, caplog):
 
     Config.disable_autostart()
     assert f"Deleting startup entry {autostart_dir / ENTRY}" in caplog.text
-    assert f"No startup entry to delete at {autostart_dir / OBSOLETE_ENTRY}" in (
-        caplog.text
-    )
+
+    Config.disable_autostart()
+    assert f"No startup entry to delete at {autostart_dir / ENTRY}" in caplog.text
 
 
 def test_broken_link_is_repaired(autostart_dir):
@@ -62,14 +60,6 @@ def test_broken_link_is_repaired(autostart_dir):
 
     Config._create_startup_entry(force=False)
     assert os.readlink(autostart_dir / ENTRY) == utility.SYSTEM_DESKTOP_FILE
-
-
-@pytest.mark.parametrize("force", [False, True])
-def test_obsolete_link_is_replaced(autostart_dir, force):
-    (autostart_dir / OBSOLETE_ENTRY).symlink_to(utility.SYSTEM_DESKTOP_FILE)
-
-    Config._create_startup_entry(force=force)
-    assert os.listdir(autostart_dir) == [ENTRY]
 
 
 def test_missing_portal_does_not_raise(monkeypatch):
