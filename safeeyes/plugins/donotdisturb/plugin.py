@@ -254,7 +254,7 @@ def init(ctx, safeeyes_config, plugin_config):
     )
     unfullscreen_allowed = plugin_config["unfullscreen"]
     dnd_while_on_battery = plugin_config["while_on_battery"]
-    dnd_while_screen_sharing = plugin_config.get("while_screen_sharing", True)
+    dnd_while_screen_sharing = plugin_config["while_screen_sharing"]
 
 
 def _normalize_window_classes(classes_as_str: str):

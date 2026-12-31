@@ -29,7 +29,6 @@ def pw_node(props):
 
 def set_pw_dump(monkeypatch, pw_objects) -> mock.Mock:
     run = mock.Mock(return_value=mock.Mock(stdout=json.dumps(pw_objects).encode()))
-    monkeypatch.setattr(utility, "command_exist", lambda command: True)
     monkeypatch.setattr(screenshare.subprocess, "run", run)
     return run
 
@@ -118,13 +117,11 @@ def test_sharing_is_ignored_when_disabled_or_on_x11(monkeypatch, settings):
 
 @pytest.mark.parametrize("is_fullscreen", [False, True])
 def test_do_not_disturb_works_without_pw_dump(monkeypatch, is_fullscreen):
-    run = set_pw_dump(monkeypatch, [pw_node(KWIN_SCREENCAST)])
-    monkeypatch.setattr(utility, "command_exist", lambda c: c != "pw-dump")
+    monkeypatch.setenv("PATH", "")
     init_plugin(monkeypatch, is_fullscreen=is_fullscreen)
 
     assert plugin.on_pre_break(None) == is_fullscreen
     assert plugin.on_start_break(None) == is_fullscreen
-    run.assert_not_called()
 
 
 @pytest.mark.parametrize("desktop", ["gnome", "kde", "sway"])

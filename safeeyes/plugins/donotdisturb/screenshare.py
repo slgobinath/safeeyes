@@ -29,8 +29,6 @@ import logging
 import subprocess
 import typing
 
-from safeeyes import utility
-
 # The media class cannot be used to find these: some set Video/Source, which is also
 # used by webcams, and the others get PipeWire's default of Stream/Output/Video.
 SCREENCAST_STREAM_NAMES = (
@@ -57,10 +55,6 @@ def _is_screencast_node(pw_object: dict[str, typing.Any]) -> bool:
 
 def is_screen_shared() -> bool:
     """Check whether the screen is shared, or False if that cannot be determined."""
-    if not utility.command_exist("pw-dump"):
-        logging.info("Could not find pw-dump needed to detect screen sharing")
-        return False
-
     try:
         output = subprocess.run(
             ["pw-dump"],
@@ -70,7 +64,7 @@ def is_screen_shared() -> bool:
         ).stdout
         pw_objects = json.loads(output)
     except (OSError, subprocess.SubprocessError, ValueError) as e:
-        # For example, Flatpak has pw-dump, but may not have access to PipeWire
+        # pw-dump is optional, and may not have access to PipeWire (as in Flatpak)
         logging.info("Unable to detect screen sharing: %s", e)
         return False
 
