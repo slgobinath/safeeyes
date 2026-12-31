@@ -620,6 +620,67 @@
                                 </child>
                               </object>
                             </child>
+                            <child>
+                              <object class="GtkFrame" id="frame_startup">
+                                <property name="visible">1</property>
+                                <child>
+                                  <object class="GtkBox" id="box_startup">
+                                    <property name="visible">1</property>
+                                    <property name="margin-start">12</property>
+                                    <property name="margin-end">10</property>
+                                    <property name="margin-top">10</property>
+                                    <property name="margin-bottom">10</property>
+                                    <property name="orientation">vertical</property>
+                                    <property name="spacing">15</property>
+                                    <child>
+                                      <object class="GtkBox" id="box_autostart">
+                                        <property name="visible">1</property>
+                                        <property name="spacing">5</property>
+                                        <child>
+                                          <object class="GtkLabel" id="lbl_autostart">
+                                            <property name="visible">1</property>
+                                            <property name="hexpand">1</property>
+                                            <property name="xalign">0</property>
+                                            <property name="wrap">1</property>
+                                            <property name="wrap-mode">word-char</property>
+                                            <property name="label" translatable="yes">Automatically start on login</property>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkBox" id="box_autostart_buttons">
+                                            <property name="visible">1</property>
+                                            <property name="halign">end</property>
+                                            <property name="valign">center</property>
+                                            <property name="orientation">vertical</property>
+                                            <property name="spacing">5</property>
+                                            <child>
+                                              <object class="GtkButton">
+                                                <property name="visible">1</property>
+                                                <property name="label" translatable="yes">Request autostart</property>
+                                                <signal name="clicked" handler="on_request_autostart_clicked" swapped="no"/>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkButton">
+                                                <property name="visible">1</property>
+                                                <property name="label" translatable="yes">Disable autostart</property>
+                                                <signal name="clicked" handler="on_disable_autostart_clicked" swapped="no"/>
+                                              </object>
+                                            </child>
+                                          </object>
+                                        </child>
+                                      </object>
+                                    </child>
+                                  </object>
+                                </child>
+                                <child type="label">
+                                  <object class="GtkLabel" id="lbl_startup">
+                                    <property name="visible">1</property>
+                                    <property name="label" translatable="yes">Startup</property>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
                           </object>
                         </child>
                       </object>

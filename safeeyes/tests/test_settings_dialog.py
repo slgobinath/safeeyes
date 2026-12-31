@@ -23,7 +23,7 @@ def test_settings_labels_can_shrink_without_clipping_controls():
     sections = settings.findall(
         "./child/object[@class='GtkFrame']/child/object[@class='GtkBox']"
     )
-    assert len(sections) == 3
+    assert len(sections) == 4
     for section in sections:
         assert not enabled(section, "homogeneous")
         rows = section.findall("./child/object[@class='GtkBox']")

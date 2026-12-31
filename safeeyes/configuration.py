@@ -27,8 +27,15 @@ from packaging.version import parse
 import os
 import shutil
 import typing
+from random import randint
 
 from safeeyes import utility
+from safeeyes.translations import translate as _
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+from gi.repository import Gio, GLib
 
 
 class Config:
@@ -58,7 +65,7 @@ class Config:
             # happens just after installation or manual deletion of
             # .config/safeeyes/safeeyes.json file. In this case, we want to force the
             # creation of a startup entry
-            cls._create_startup_entry(force=True)
+            cls._enable_autostart_initial()
             return cfg
         else:
             system_config_version = system_config["meta"]["config_version"]
@@ -85,7 +92,11 @@ class Config:
 
         # if _create_startup_entry finds a broken autostart symlink, it will repair
         # it
-        cls._create_startup_entry(force=False)
+        # This is intentionally not done in flatpak. There is no way to know if the
+        # startup entry was deleted - so it would effectively request it every time.
+        # There should also be no broken symlink issues on flatpak.
+        if not utility.is_flatpak():
+            cls._create_startup_entry(force=False)
 
         return cfg
 
@@ -146,7 +157,7 @@ class Config:
     def reset_config(cls) -> "Config":
         cls._initialize_config()
 
-        # This calls _create_startup_entry()
+        # This calls _enable_autostart_initial()
         return Config.load()
 
     @classmethod
@@ -169,42 +180,222 @@ class Config:
         os.chmod(utility.CONFIG_FILE_PATH, 0o600)
 
     @classmethod
-    def _create_startup_entry(cls, force: bool = False) -> None:
-        """Create start up entry."""
-        startup_dir_path = os.path.join(utility.HOME_DIRECTORY, ".config/autostart")
-        startup_entry = os.path.join(
-            startup_dir_path, "io.github.slgobinath.SafeEyes.desktop"
-        )
-        # until Safe Eyes 2.1.5 the startup entry had another name
-        # https://github.com/slgobinath/safeeyes/commit/684d16265a48794bb3fd670da67283fe4e2f591b#diff-0863348c2143a4928518a4d3661f150ba86d042bf5320b462ea2e960c36ed275L398
-        obsolete_entry = os.path.join(startup_dir_path, "safeeyes.desktop")
+    def request_autostart(
+        cls, on_failure: typing.Optional[typing.Callable[[], None]] = None
+    ) -> None:
+        """User requested autostart be enabled.
 
-        create_link = False
-
-        if force:
-            # if force is True, just create the link
-            create_link = True
+        on_failure is called if the desktop denies or does not support the request.
+        """
+        logging.debug("autostart requested")
+        if utility.is_flatpak():
+            cls._request_autostart_portal(autostart=True, on_failure=on_failure)
         else:
-            # if force is False, we want to avoid creating the startup symlink if it was
-            # manually deleted by the user, we want to create it only if a broken one is
-            # found
-            if os.path.islink(startup_entry):
-                # if the link exists, check if it is broken
-                try:
-                    os.stat(startup_entry)
-                except FileNotFoundError:
-                    # a FileNotFoundError will get thrown if the startup symlink is
-                    # broken
-                    create_link = True
+            cls._create_startup_entry(force=True)
 
-            if os.path.islink(obsolete_entry):
-                # if a link with the old naming exists, delete it and create a new one
-                create_link = True
-                utility.delete(obsolete_entry)
+    @classmethod
+    def disable_autostart(
+        cls, on_failure: typing.Optional[typing.Callable[[], None]] = None
+    ) -> None:
+        """User requested autostart be disabled.
+
+        on_failure is called if the desktop denies or does not support the request.
+        """
+        logging.debug("disabling autostart requested")
+        if utility.is_flatpak():
+            cls._request_autostart_portal(autostart=False, on_failure=on_failure)
+        else:
+            cls._remove_startup_entry()
+
+    @classmethod
+    def _enable_autostart_initial(cls) -> None:
+        """Config file was missing or reset - enable autostart by default."""
+        if utility.is_flatpak():
+            cls._request_autostart_portal(autostart=True)
+        else:
+            cls._create_startup_entry(force=True)
+
+    @classmethod
+    def _request_autostart_portal(
+        cls,
+        autostart: bool,
+        on_failure: typing.Optional[typing.Callable[[], None]] = None,
+    ) -> None:
+        """Request autostart for flatpak app."""
+        # The portal does this outside of the sandbox, in the config directory of the
+        # host. There is no way to look at the file from here.
+        logging.debug(
+            f"Asking the portal to {'create' if autostart else 'delete'}"
+            " ~/.config/autostart/io.github.slgobinath.SafeEyes.desktop on the host"
+        )
+        try:
+            cls.__send_autostart_request(autostart, on_failure)
+        except GLib.Error as e:
+            # Not every desktop provides the Background portal. This also runs during
+            # startup, so it must not prevent Safe Eyes from starting.
+            logging.error(f"Failed to request autostart from the portal: {e.message}")
+            if on_failure is not None:
+                on_failure()
+
+    @classmethod
+    def __send_autostart_request(
+        cls,
+        autostart: bool,
+        on_failure: typing.Optional[typing.Callable[[], None]],
+    ) -> None:
+        bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+
+        portal_proxy = Gio.DBusProxy.new_sync(
+            connection=bus,
+            flags=Gio.DBusProxyFlags.NONE,
+            info=None,
+            name="org.freedesktop.portal.Desktop",
+            object_path="/org/freedesktop/portal/desktop",
+            interface_name="org.freedesktop.portal.Background",
+            cancellable=None,
+        )
+
+        subscriptions: list[int] = []
+
+        def on_response(
+            conn: Gio.DBusConnection,
+            _sender: typing.Optional[str],
+            _object_path: str,
+            _interface_name: str,
+            _member: str,
+            response: GLib.Variant,
+        ) -> None:
+            # There is only one response per request
+            for subscription in subscriptions:
+                conn.signal_unsubscribe(subscription)
+            subscriptions.clear()
+
+            code, results = response.unpack()
+            cls.__receive_autostart(code, results, autostart, on_failure)
+
+        def subscribe(handle: str) -> None:
+            subscriptions.append(
+                bus.signal_subscribe(
+                    "org.freedesktop.portal.Desktop",
+                    "org.freedesktop.portal.Request",
+                    "Response",
+                    handle,
+                    None,
+                    Gio.DBusSignalFlags.NONE,
+                    on_response,
+                )
+            )
+
+        token = 0 + randint(10000000, 90000000)
+        if bus.props.unique_name is None:
+            # not sure when this happens.
+            # in any case - just set the expected_handle to something that it
+            # shouldn't be so we hit the fallback path below
+            sender = ""
+            expected_handle = ""
+        else:
+            # see
+            # https://github.com/flatpak/xdg-desktop-portal/blob/main/data/org.freedesktop.portal.Request.xml
+            # for more information here
+            sender = bus.props.unique_name.lstrip(":").replace(".", "_")
+
+            expected_handle = (
+                f"/org/freedesktop/portal/desktop/request/{sender}/{token}"
+            )
+
+            subscribe(expected_handle)
+
+        options = {
+            "handle_token": GLib.Variant("s", f"{token}"),
+            "reason": GLib.Variant("s", _("Safe Eyes wants to run in the background.")),
+            "autostart": GLib.Variant("b", autostart),
+            # not sure what this means...
+            "dbus-activatable": GLib.Variant("b", False),
+        }
+
+        # Geary also just sends the app id here, so we presumably do not need a window
+        parent_window = "io.github.slgobinath.SafeEyes"
+
+        request_handle = portal_proxy.RequestBackground(  # type: ignore[attr-defined]
+            "(sa{sv})", parent_window, options
+        )
+
+        if request_handle != expected_handle:
+            # This is recommended as a fallback in
+            # https://github.com/flatpak/xdg-desktop-portal/blob/main/data/org.freedesktop.portal.Request.xml
+            # When this happens, there is a possibility of a race condition, in which
+            # the reply can be missed
+            logging.debug(
+                f"expected handle {expected_handle}, got {request_handle}, falling back"
+            )
+            subscribe(request_handle)
+
+    @classmethod
+    def __receive_autostart(
+        cls,
+        code: int,
+        results: dict[str, typing.Any],
+        autostart: bool,
+        on_failure: typing.Optional[typing.Callable[[], None]],
+    ) -> None:
+        """
+        This method may or may not be called on older platforms due to the race
+        condition above.
+        If it does get called, and the request is denied, log it and tell the caller.
+        """
+        failed = False
+
+        if code != 0:
+            logging.error("Autostart request was cancelled")
+            failed = True
+        else:
+            if not results["background"]:
+                logging.error("Running in the background was denied")
+                failed = True
+
+            if results["autostart"] != autostart:
+                logging.error("Autostart was denied")
+                failed = True
+
+        if not failed:
+            logging.debug(
+                "The portal enabled autostart (created the .desktop file)"
+                if autostart
+                else "The portal disabled autostart (deleted the .desktop file)"
+            )
+        elif on_failure is not None:
+            on_failure()
+
+    @classmethod
+    def _startup_entry_path(cls) -> str:
+        """Path of the start up entry for non-flatpak app."""
+        return os.path.join(
+            utility.HOME_DIRECTORY,
+            ".config/autostart",
+            "io.github.slgobinath.SafeEyes.desktop",
+        )
+
+    @classmethod
+    def _create_startup_entry(cls, force: bool = False) -> None:
+        """Create start up entry for non-flatpak app."""
+        startup_entry = cls._startup_entry_path()
+
+        # if force is True, just create the link
+        create_link = force
+
+        # if force is False, we want to avoid creating the startup symlink if it was
+        # manually deleted by the user, we want to create it only if a broken one is
+        # found
+        if os.path.islink(startup_entry) and not os.path.exists(startup_entry):
+            create_link = True
 
         if create_link:
+            logging.debug(
+                f"Creating startup entry {startup_entry}"
+                f" (symlink to {utility.SYSTEM_DESKTOP_FILE})"
+            )
             # Create the folder if not exist
-            utility.mkdir(startup_dir_path)
+            utility.mkdir(os.path.dirname(startup_entry))
 
             # Remove existing files
             utility.delete(startup_entry)
@@ -214,3 +405,15 @@ class Config:
                 os.symlink(utility.SYSTEM_DESKTOP_FILE, startup_entry)
             except OSError:
                 logging.error("Failed to create startup entry at %s" % startup_entry)
+
+    @classmethod
+    def _remove_startup_entry(cls) -> None:
+        """Remove start up entry for non-flatpak app."""
+        startup_entry = cls._startup_entry_path()
+        # Do not use os.path.exists here, it is False for broken symlinks, which would
+        # get repaired on the next start.
+        if os.path.lexists(startup_entry):
+            logging.debug(f"Deleting startup entry {startup_entry}")
+            utility.delete(startup_entry)
+        else:
+            logging.debug(f"No startup entry to delete at {startup_entry}")
