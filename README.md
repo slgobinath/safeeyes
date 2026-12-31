@@ -152,7 +152,7 @@ After installation, restart your system to update the icons,
 
 ```bash
 git clone https://github.com/slgobinath/safeeyes.git
-cd SafeEyes
+cd safeeyes
 python3 -m safeeyes
 ```
 
