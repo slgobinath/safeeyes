@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "POT-Creation-Date: \n"
-"PO-Revision-Date: 2023-01-07 11:49+0000\n"
-"Last-Translator: Porrumentzio <porrumentzio@riseup.net>\n"
+"PO-Revision-Date: 2026-03-31 05:45+0000\n"
+"Last-Translator: Archisman Panigrahi <apandada1@gmail.com>\n"
 "Language-Team: Basque <https://hosted.weblate.org/projects/safe-eyes/"
 "translations/eu/>\n"
 "Language: eu\n"
@@ -15,7 +15,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 4.15.1-dev\n"
+"X-Generator: Weblate 5.17-dev\n"
 
 # Short break
 msgid "Gently close your eyes"
@@ -53,33 +53,73 @@ msgstr "Ibili pixka batean"
 msgid "Lean back at your seat and relax"
 msgstr "Jarri bizkarra aulkiaren kontra eta erlaxatu"
 
+# Short break
+msgid "Take five slow, deep breaths"
+msgstr ""
+
+# Short break
+msgid "Relax your shoulders and drop them away from your ears"
+msgstr ""
+
+# Short break
+msgid "Unclench your jaw and relax your face"
+msgstr ""
+
+# Short break
+msgid "Stretch your neck gently from side to side"
+msgstr ""
+
+# Short break
+msgid "Check your posture and sit back comfortably"
+msgstr ""
+
+# Short break
+msgid "Stretch your wrists and fingers"
+msgstr ""
+
+# Long break
+msgid "Stand up and stretch your back and legs"
+msgstr ""
+
+# Long break
+msgid "Walk around and refill your water"
+msgstr ""
+
+# Long break
+msgid "Step away from the screen and do a short mobility stretch"
+msgstr ""
+
+# Long break
+msgid "Rest your eyes and focus on distant objects"
+msgstr ""
+
 # Commandline arg description
 msgid "show the about dialog"
 msgstr "erakutsi \"honi buruz\" elkarrizketa-koadroa"
 
 # Commandline arg description
-msgid "disable the currently running safeeyes instance"
-msgstr "desgaitu uneko safeeyes instantzia"
+msgid "disable the currently running Safe Eyes instance"
+msgstr "desgaitu uneko Safe Eyes instantzia"
 
 # Commandline arg description
-msgid "enable the currently running safeeyes instance"
-msgstr "gaitu uneko safeeyes instantzia"
+msgid "enable the currently running Safe Eyes instance"
+msgstr "gaitu uneko Safe Eyes instantzia"
 
 # Commandline arg description
-msgid "quit the running safeeyes instance and exit"
-msgstr "itxi uneko safeeyes instantzia eta irten"
+msgid "quit the running Safe Eyes instance and exit"
+msgstr "itxi uneko Safe Eyes instantzia eta irten"
 
 # Commandline arg description
 msgid "show the settings dialog"
 msgstr "erakutsi ezarpenak"
 
 # Commandline arg description
-msgid "start safeeyes in debug mode"
-msgstr "abiarazi safeeyes arazketa moduan"
+msgid "start Safe Eyes in debug mode"
+msgstr "abiarazi Safe Eyes arazketa moduan"
 
 # Commandline arg description
-msgid "print the status of running safeeyes instance and exit"
-msgstr "inprimatu uneko safeeyes instantziaren egoera eta irten"
+msgid "print the status of running Safe Eyes instance and exit"
+msgstr "inprimatu uneko Safe Eyes instantziaren egoera eta irten"
 
 # Status message
 msgid "Safe Eyes is not running"
@@ -129,10 +169,6 @@ msgstr "Bi etenaldiren arteko tartea (minututan)"
 # Settings dialog
 msgid "Time to prepare for a break (in seconds)"
 msgstr "Etenaldirako prestatzeko denbora (segundotan)"
-
-# Settings dialog
-msgid "Keyboard shortcuts disabled period (in seconds)"
-msgstr "Laster-teklak desgaitutako aldia (segundotan)"
 
 # Settings dialog
 msgid "Postponement duration (in minutes)"
@@ -371,13 +407,12 @@ msgid "Screensaver"
 msgstr "Pantaila babeslea"
 
 # plugin/screensaver
-msgid "Lock the screen after long breaks by starting screensaver"
+msgid "Lock the screen after long breaks by starting screensaver/screen-lock"
 msgstr ""
-"Blokeatu pantaila etenaldi luzeen ondoren eta erakutsi pantaila-babeslea"
 
 # plugin/screensaver
-msgid "Custom screensaver command"
-msgstr "Pantaila-babeslearentzako komando pertsonalizatua"
+msgid "Custom screensaver or screen-lock command"
+msgstr ""
 
 # plugin/screensaver
 msgid "Minimum seconds to skip without screensaver"
@@ -418,8 +453,12 @@ msgid "Show a tray icon in the notification area"
 msgstr "Erakutsi erretiluko ikonoa jakinarazpenen eremuan"
 
 #: plugins/trayicon
-msgid "Show next break time in tray icon"
-msgstr "Erakutsi hurrengo etenaldia erretiluko ikonoan"
+msgid "Show next break time in tray icon tooltip"
+msgstr ""
+
+#: plugins/trayicon
+msgid "Show only long break time in tray icon tooltip"
+msgstr ""
 
 #: plugins/trayicon
 msgid "Allow disabling Safe Eyes"
@@ -533,13 +572,6 @@ msgstr ""
 msgid "Skipped or postponed %(num)d/%(allowed)d breaks in a row"
 msgstr ""
 
-# plugin/screenshare
-msgid "Disable on Screen Sharing"
-msgstr ""
-
-msgid "Skip break if some app is sharing screen"
-msgstr ""
-
 # safeeyes/platform/io.github.slgobinath.SafeEyes.desktop
 msgid "RSI Prevention"
 msgstr ""
@@ -604,6 +636,85 @@ msgstr ""
 #, python-format
 msgid "Please install one of the command-line tools: %s"
 msgstr ""
+
+msgid "Skipping/postponing disabled period (in seconds)"
+msgstr ""
+
+msgid "take a short break now"
+msgstr ""
+
+msgid "take a long break now"
+msgstr ""
+
+msgid "Fade in when breaks start"
+msgstr ""
+
+msgid "Fade in duration (in milliseconds)"
+msgstr ""
+
+msgid "Keep editing"
+msgstr ""
+
+msgid "There are unsaved changes. Do you want to save them?"
+msgstr ""
+
+msgid "OK"
+msgstr ""
+
+msgid "Apply"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Managed automatically for this desktop env."
+msgstr ""
+
+msgid "Safe Eyes wants to run in the background."
+msgstr ""
+
+msgid "Startup"
+msgstr ""
+
+msgid "Automatically start on login"
+msgstr ""
+
+msgid "Request autostart"
+msgstr ""
+
+msgid "Disable autostart"
+msgstr ""
+
+msgid "Could not change autostart"
+msgstr ""
+
+msgid "Your desktop environment denied the request or does not support it."
+msgstr ""
+
+msgid ""
+"Phosh does not support this. You can add or remove Safe Eyes in GNOME "
+"Tweaks, under Startup Applications."
+msgstr ""
+
+#~ msgid "Show next break time in tray icon"
+#~ msgstr "Erakutsi hurrengo etenaldia erretiluko ikonoan"
+
+# Commandline arg description
+#~ msgid "print the status of running safeeyes instance and exit"
+#~ msgstr "inprimatu uneko Safe Eyes instantziaren egoera eta irten"
+
+# Settings dialog
+#~ msgid "Keyboard shortcuts disabled period (in seconds)"
+#~ msgstr "Laster-teklak desgaitutako aldia (segundotan)"
+
+# plugin/screensaver
+#~ msgid "Lock the screen after long breaks by starting screensaver"
+#~ msgstr ""
+#~ "Blokeatu pantaila etenaldi luzeen ondoren eta erakutsi pantaila-babeslea"
+
+# plugin/screensaver
+#~ msgid "Custom screensaver command"
+#~ msgstr "Pantaila-babeslearentzako komando pertsonalizatua"
 
 # Short break
 #~ msgid "Tightly close your eyes"

@@ -19,9 +19,30 @@
 */
 
 .window_main {
-    background: black;
-    opacity: 0.9;
+    background: transparent;
     border-color: transparent;
+}
+
+.break_screen_root {
+    background: black;
+}
+
+.break_screen_fade_in {
+    animation-name: break_screen_fade_in;
+    animation-duration: 1500ms;
+    animation-timing-function: linear;
+    animation-iteration-count: 1;
+    animation-fill-mode: both;
+}
+
+@keyframes break_screen_fade_in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
 }
 
 .btn_skip {
@@ -43,6 +64,11 @@
     color: black;
 }
 
+.btn_skip:disabled {
+    color: grey;
+    border-color: grey;
+}
+
 .btn_postpone {
     color: white;
     font-size: 10pt;
@@ -60,6 +86,11 @@
 .btn_postpone:hover {
     background: white;
     color: black;
+}
+
+.btn_postpone:disabled {
+    color: grey;
+    border-color: grey;
 }
 
 .lbl_message {

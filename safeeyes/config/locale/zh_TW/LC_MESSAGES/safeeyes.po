@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "POT-Creation-Date: \n"
-"PO-Revision-Date: 2025-10-04 01:01+0000\n"
+"PO-Revision-Date: 2026-12-31 01:49+0000\n"
 "Last-Translator: 麋麓 BigELK176 <BigELK176@gmail.com>\n"
 "Language-Team: Chinese (Traditional Han script) <https://hosted.weblate.org/"
 "projects/safe-eyes/translations/zh_Hant/>\n"
@@ -15,11 +15,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 5.14-dev\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 # Short break
 msgid "Gently close your eyes"
-msgstr "輕柔閉起您的眼睛"
+msgstr "輕柔地閉閤您的眼睛"
 
 # Short break
 msgid "Roll your eyes a few times to each side"
@@ -31,11 +31,11 @@ msgstr "順時針方向旋轉您的眼睛"
 
 # Short break
 msgid "Rotate your eyes in counterclockwise direction"
-msgstr "以逆時針方向旋轉您的眼睛"
+msgstr "逆時鐘方向旋轉您的眼睛"
 
 # Short break
 msgid "Blink your eyes"
-msgstr "眨您的眼睛"
+msgstr "眨眨您的眼睛"
 
 # Short break
 msgid "Focus on a point in the far distance"
@@ -47,43 +47,83 @@ msgstr "喝點水"
 
 # Long break
 msgid "Walk for a while"
-msgstr "起來走一會"
+msgstr "起來走動一會兒"
 
 # Long break
 msgid "Lean back at your seat and relax"
-msgstr "向後靠在椅背放鬆一下"
+msgstr "向後靠在椅背上放鬆一下"
+
+# Short break
+msgid "Take five slow, deep breaths"
+msgstr "緩慢地深呼吸五次"
+
+# Short break
+msgid "Relax your shoulders and drop them away from your ears"
+msgstr "放鬆肩膀並將其舒展拉離耳朵"
+
+# Short break
+msgid "Unclench your jaw and relax your face"
+msgstr "鬆開您的下巴並放鬆臉部"
+
+# Short break
+msgid "Stretch your neck gently from side to side"
+msgstr "輕輕地伸展頸部從一邊到另一邊"
+
+# Short break
+msgid "Check your posture and sit back comfortably"
+msgstr "檢查調整您的姿勢並舒適地坐著"
+
+# Short break
+msgid "Stretch your wrists and fingers"
+msgstr "伸展您的手腕手指"
+
+# Long break
+msgid "Stand up and stretch your back and legs"
+msgstr "站起來並伸展您的背部腿腳"
+
+# Long break
+msgid "Walk around and refill your water"
+msgstr "四處走動一下並補充水份"
+
+# Long break
+msgid "Step away from the screen and do a short mobility stretch"
+msgstr "離開螢幕並進行短暫的靈活伸展運動"
+
+# Long break
+msgid "Rest your eyes and focus on distant objects"
+msgstr "讓眼睛休息一下並聚焦於遠處的物體"
 
 # Commandline arg description
 msgid "show the about dialog"
 msgstr "顯示關於對話方塊"
 
 # Commandline arg description
-msgid "disable the currently running safeeyes instance"
-msgstr "停用目前正在執行的 safeeyes 事例"
+msgid "disable the currently running Safe Eyes instance"
+msgstr "停用目前正在執行的 Safe Eyes 事例"
 
 # Commandline arg description
-msgid "enable the currently running safeeyes instance"
-msgstr "啟用目前正在執行的 safeeyes 事例"
+msgid "enable the currently running Safe Eyes instance"
+msgstr "啟用目前正在執行的 Safe Eyes 事例"
 
 # Commandline arg description
-msgid "quit the running safeeyes instance and exit"
-msgstr "離開目前正在執行的 safeeyes 事例"
+msgid "quit the running Safe Eyes instance and exit"
+msgstr "離開目前正在執行的 Safe Eyes 事例"
 
 # Commandline arg description
 msgid "show the settings dialog"
 msgstr "顯示設定視窗"
 
 # Commandline arg description
-msgid "start safeeyes in debug mode"
-msgstr "以除錯模式開啓 safeeyes"
+msgid "start Safe Eyes in debug mode"
+msgstr "以除錯模式開啓 Safe Eyes"
 
 # Commandline arg description
-msgid "print the status of running safeeyes instance and exit"
-msgstr "顯示目前正在執行的 safeeyes 狀態並離開"
+msgid "print the status of running Safe Eyes instance and exit"
+msgstr "顯示目前正在執行的 Safe Eyes 狀態並離開"
 
 # Status message
 msgid "Safe Eyes is not running"
-msgstr "Safe Eyes 未啟動"
+msgstr "Safe Eyes 尚未運行"
 
 # About dialog
 msgid "Close"
@@ -94,7 +134,9 @@ msgstr "關閉"
 msgid ""
 "Safe Eyes protects your eyes from eye strain (asthenopia) by reminding you "
 "to take breaks while you're working long hours at the computer"
-msgstr "描述"
+msgstr ""
+"Safe Eyes 保護您的眼睛避免眼睛視覺疲勞的影響，會提醒您在長時間使用電腦時進行"
+"休息"
 
 # About dialog
 msgid "License"
@@ -114,47 +156,43 @@ msgstr "跳過"
 
 # Break screen
 msgid "Postpone"
-msgstr "延遲"
+msgstr "延後"
 
 # Settings dialog
 msgid "Break duration (in seconds)"
-msgstr "休息時長（秒）"
+msgstr "休息時間(秒)"
 
 # Settings dialog
 msgid "Interval between two breaks (in minutes)"
-msgstr "休息間隔（分鐘）"
+msgstr "前後休息的間隔時間(分)"
 
 # Settings dialog
 msgid "Time to prepare for a break (in seconds)"
-msgstr "休息前準備時間（秒）"
-
-# Settings dialog
-msgid "Keyboard shortcuts disabled period (in seconds)"
-msgstr "鍵盤快速鍵停用期間(秒)"
+msgstr "休息之前的準備時間(秒)"
 
 # Settings dialog
 msgid "Postponement duration (in minutes)"
-msgstr "推遲休息時長（分鐘）"
+msgstr "延後休息時間(分)"
 
 # Settings dialog
 msgid "Show breaks in random order"
-msgstr "以隨機順序顯示休息"
+msgstr "隨機順序顯示休息"
 
 # Settings dialog
 msgid "Strict break (No way to skip breaks)"
-msgstr "強制休息（無法跳過）"
+msgstr "強制休息(無法跳過)"
 
 # Settings dialog
 msgid "Allow postponing breaks"
-msgstr "允許推遲休息"
+msgstr "允許延後休息"
 
 # Settings dialog
 msgid "Persist the internal state"
-msgstr "維持內部計算狀態"
+msgstr "維持內部狀態"
 
 # Settings dialog
 msgid "Long break interval must be a multiple of short break interval"
-msgstr "長休息間隔須為短休息間隔的倍數"
+msgstr "長時休息間隔須為短暫休息間隔的倍數"
 
 # Settings dialog
 msgid "Reset"
@@ -162,7 +200,7 @@ msgstr "重設"
 
 # Settings dialog
 msgid "Are you sure you want to reset all settings to default?"
-msgstr "確定重設為預設設定？"
+msgstr "確定要重新設定為預設？"
 
 # Settings dialog
 msgid "Options"
@@ -170,11 +208,11 @@ msgstr "選項"
 
 # Settings dialog
 msgid "Short Breaks"
-msgstr "短休息"
+msgstr "短暫休息"
 
 # Settings dialog
 msgid "Long Breaks"
-msgstr "長休息"
+msgstr "長時休息"
 
 # Settings dialog
 msgid "Delete"
@@ -182,7 +220,7 @@ msgstr "刪除"
 
 # Settings dialog
 msgid "Are you sure you want to delete this break?"
-msgstr "確定刪除此休息？"
+msgstr "確定要刪除此休息？"
 
 # Settings dialog
 msgid "You can't undo this action."
@@ -206,7 +244,7 @@ msgstr "類型"
 
 # Settings dialog
 msgid "Short"
-msgstr "短"
+msgstr "短暫"
 
 # Settings dialog
 msgid "Long"
@@ -355,7 +393,7 @@ msgstr "在休息之前顯示系統通知"
 # plugin/notification
 #, python-format
 msgid "Ready for a short break in %s seconds"
-msgstr "在 %s 秒後準備進入一個短休息"
+msgstr "在 %s 秒後準備進入一個短暫休息"
 
 # plugin/notification
 #, python-format
@@ -367,12 +405,12 @@ msgid "Screensaver"
 msgstr "螢幕保護"
 
 # plugin/screensaver
-msgid "Lock the screen after long breaks by starting screensaver"
-msgstr "在長休息之後啟動螢幕保護之前進行鎖定螢幕"
+msgid "Lock the screen after long breaks by starting screensaver/screen-lock"
+msgstr "經由啟動螢幕保護程式/螢幕鎖定，在長時休息之後鎖定螢幕"
 
 # plugin/screensaver
-msgid "Custom screensaver command"
-msgstr "自訂螢幕保護指令"
+msgid "Custom screensaver or screen-lock command"
+msgstr "自訂螢幕保護程式或螢幕鎖定指令"
 
 # plugin/screensaver
 msgid "Minimum seconds to skip without screensaver"
@@ -404,19 +442,23 @@ msgstr "延後下次休息直到系統進入閒置"
 
 #: plugins/trayicon
 msgid "Tray Icon"
-msgstr "面板圖示"
+msgstr "系統匣圖示"
 
 #: plugins/trayicon
 msgid "Show a tray icon in the notification area"
-msgstr "在通知區域顯示面板圖示"
+msgstr "在通知區域顯示系統匣圖示"
 
 #: plugins/trayicon
-msgid "Show next break time in tray icon"
-msgstr "在面板圖示中顯示下次休息時間"
+msgid "Show next break time in tray icon tooltip"
+msgstr "顯示下一次休息時間於系統匣圖示工具提示"
+
+#: plugins/trayicon
+msgid "Show only long break time in tray icon tooltip"
+msgstr "顯示僅長時間休息時間於系統匣圖示工具提示"
 
 #: plugins/trayicon
 msgid "Allow disabling Safe Eyes"
-msgstr "允許關閉 Safe Eyes"
+msgstr "允許停用 Safe Eyes"
 
 #: plugins/trayicon
 msgid "About"
@@ -424,20 +466,20 @@ msgstr "關於"
 
 #: plugins/trayicon
 msgid "Disable Safe Eyes"
-msgstr "關閉 Safe Eyes"
+msgstr "停用 Safe Eyes"
 
 #: plugins/trayicon
 #, python-format
 msgid "Disabled until %s"
-msgstr "關閉直到 %s"
+msgstr "停用直到 %s"
 
 #: plugins/trayicon
 msgid "Disabled until restart"
-msgstr "關閉直到重新啟動"
+msgstr "停用直到重新啟動"
 
 #: plugins/trayicon
 msgid "Enable Safe Eyes"
-msgstr "開啟 Safe Eyes"
+msgstr "啟用 Safe Eyes"
 
 #: plugins/trayicon
 #, python-format
@@ -464,7 +506,7 @@ msgstr "下次休息在 %s"
 
 #: plugins/trayicon
 msgid "No Breaks Available"
-msgstr "無休息等待使用"
+msgstr "無休息可用"
 
 #: plugins/trayicon
 msgid "Settings"
@@ -512,23 +554,16 @@ msgstr "限制連續跳過"
 
 # plugin/limitconsecutiveskipping
 msgid "How many skips or postpones are allowed in a row"
-msgstr "連續允許多少個跳過或延遲"
+msgstr "連續允許多少個跳過或延後"
 
 # plugin/limitconsecutiveskipping
 msgid "Limit how many breaks can be skipped or postponed in a row"
-msgstr "限制可以連續跳過或延遲多少次休息"
+msgstr "限制可以連續跳過或延後多少次休息"
 
 # plugin/limitconsecutiveskipping
 #, python-format
 msgid "Skipped or postponed %(num)d/%(allowed)d breaks in a row"
-msgstr "跳過或延遲 %(num)d/%(allowed)d 個休息"
-
-# plugin/screenshare
-msgid "Disable on Screen Sharing"
-msgstr ""
-
-msgid "Skip break if some app is sharing screen"
-msgstr ""
+msgstr "跳過或延後 %(num)d/%(allowed)d 個休息"
 
 # safeeyes/platform/io.github.slgobinath.SafeEyes.desktop
 msgid "RSI Prevention"
@@ -572,8 +607,8 @@ msgid ""
 "Old stylesheet found at '%(old)s', ignoring. For custom styles, create a new "
 "stylesheet in '%(new)s' instead."
 msgstr ""
-"在 '%(old)s' 發現舊的樣式表，已忽略。若需自訂樣式，請在 '%(new)s' 中建立新的"
-"樣式表。"
+"在 '%(old)s' 發現舊的樣式表，已為忽略。用於自訂樣式，請在 '%(new)s' 中新建樣"
+"式表來取代。"
 
 msgid "Customizing the postpone and skip shortcuts does not work on Wayland."
 msgstr "自訂延後及忽略快速鍵在 Wayland 上不起作用。"
@@ -585,7 +620,7 @@ msgid "A required plugin is missing dependencies!"
 msgstr "所要求的外掛程式缺少依賴項目！"
 
 msgid "Postponement duration in"
-msgstr "延遲持續時間"
+msgstr "延後持續時間"
 
 msgid "minutes"
 msgstr "分鐘"
@@ -596,6 +631,80 @@ msgstr "秒"
 #, python-format
 msgid "Please install one of the command-line tools: %s"
 msgstr "請安裝其中一項指令工具： %s"
+
+msgid "Skipping/postponing disabled period (in seconds)"
+msgstr "跳過/延遲 已經停用的時段 (秒計)"
+
+msgid "take a short break now"
+msgstr "立即作個短暫休息"
+
+msgid "take a long break now"
+msgstr "立即作個長時間休息"
+
+msgid "Fade in when breaks start"
+msgstr "畫面淡入 當休息開始時"
+
+msgid "Fade in duration (in milliseconds)"
+msgstr "淡入持續時間 (毫秒)"
+
+msgid "Keep editing"
+msgstr "繼續編輯"
+
+msgid "There are unsaved changes. Do you want to save them?"
+msgstr "有些變更尚未儲存。是否儲存？"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Apply"
+msgstr "套用"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Managed automatically for this desktop env."
+msgstr "自動地管理用於此桌面環境。"
+
+msgid "Safe Eyes wants to run in the background."
+msgstr ""
+
+msgid "Startup"
+msgstr ""
+
+msgid "Automatically start on login"
+msgstr ""
+
+msgid "Request autostart"
+msgstr ""
+
+msgid "Disable autostart"
+msgstr ""
+
+msgid "Could not change autostart"
+msgstr ""
+
+msgid "Your desktop environment denied the request or does not support it."
+msgstr ""
+
+msgid ""
+"Phosh does not support this. You can add or remove Safe Eyes in GNOME "
+"Tweaks, under Startup Applications."
+msgstr ""
+
+#~ msgid "Show next break time in tray icon"
+#~ msgstr "在系統匣圖示中顯示下次休息時間"
+
+# Settings dialog
+#~ msgid "Keyboard shortcuts disabled period (in seconds)"
+#~ msgstr "鍵盤快速鍵停用期間(秒)"
+
+# plugin/screensaver
+#~ msgid "Lock the screen after long breaks by starting screensaver"
+#~ msgstr "在長休息之後啟動螢幕保護之前進行鎖定螢幕"
+
+# plugin/screensaver
+#~ msgid "Custom screensaver command"
+#~ msgstr "自訂螢幕保護指令"
 
 # Short break
 #~ msgid "Tightly close your eyes"

@@ -1,3 +1,99 @@
+safeeyes (3.7.91) noble; urgency=medium
+
+  * Fix flatpak autostart
+
+ -- Archisman Panigrahi <apandada1@gmail.com>  Thu, 31 Dec 2026 07:05:22 +0000
+
+safeeyes (3.7.9) noble; urgency=medium
+
+  * Mobile friendly version that works in Phosh, Plasma Mobile and sxmo
+
+ -- Archisman Panigrahi <apandada1@gmail.com>  Thu, 31 Dec 2026 05:03:07 +0000
+
+safeeyes (3.7.1) noble; urgency=medium
+
+  * allow taking breaks in the pre-break time and also translation updates
+
+ -- Archisman Panigrahi <apandada1@gmail.com>  Thu, 24 Dec 2026 16:23:45 +0000
+
+safeeyes (3.7.0) noble; urgency=medium
+
+  * lockscreen behavior bugfix in KDE and GNOME (#914 and #855)
+
+ -- Archisman Panigrahi <apandada1@gmail.com>  Thu, 03 Dec 2026 23:06:09 +0000
+
+safeeyes (3.6.3) noble; urgency=medium
+
+  * Fix do not disturb behavior for wlroots-based environments
+
+ -- Archisman Panigrahi <apandada1@gmail.com>  Thu, 26 Nov 2026 11:35:47 +0000
+
+safeeyes (3.6.2) noble; urgency=medium
+
+  * translation update
+
+ -- Archisman Panigrahi <apandada1@gmail.com>  Wed, 25 Nov 2026 05:36:23 +0000
+
+safeeyes (3.6.1) noble; urgency=medium
+
+  * update translations
+
+ -- Archisman Panigrahi <apandada1@gmail.com>  Sun, 15 Nov 2026 15:43:53 +0000
+
+safeeyes (3.6.0) noble; urgency=medium
+
+  * apply/save in settings and various bugfixes and updated translations
+
+ -- Archisman Panigrahi <apandada1@gmail.com>  Fri, 13 Nov 2026 07:23:01 +0000
+
+safeeyes (3.5.1) noble; urgency=medium
+
+  * Fix smartpause with pywayland
+
+ -- Archisman Panigrahi <apandada1@gmail.com>  Sat, 05 Sep 2026 16:43:49 +0000
+
+safeeyes (3.5.0) noble; urgency=medium
+
+  * break fade-in, bugfix for running from source and missing breaks, updated translations
+
+ -- Archisman Panigrahi <apandada1@gmail.com>  Thu, 23 Apr 2026 00:53:07 +0000
+
+safeeyes (3.4.1) noble; urgency=medium
+
+  * New breaks and new translations
+
+ -- Archisman Panigrahi <apandada1@gmail.com>  Sun, 19 Apr 2026 14:52:14 +0000
+
+safeeyes (3.4.0) noble; urgency=medium
+
+  * command line arguments for short and long break, middle click tray icon to activate break
+
+ -- Archisman Panigrahi <apandada1@gmail.com>  Sun, 12 Apr 2026 23:07:12 +0000
+
+safeeyes (3.3.3) noble; urgency=medium
+
+  * Bigger image in break screens and translation updates
+
+ -- Archisman Panigrahi <apandada1@gmail.com>  Sun, 05 Apr 2026 12:32:32 +0000
+
+safeeyes (3.3.2) noble; urgency=medium
+
+  * several bugfixes and updated translations
+
+ -- Archisman Panigrahi <apandada1@gmail.com>  Tue, 31 Mar 2026 04:56:16 +0000
+
+safeeyes (3.3.1) noble; urgency=medium
+
+  * Translation updates and updated webpage
+
+ -- Archisman Panigrahi <apandada1@gmail.com>  Sat, 17 Jan 2026 05:05:14 +0000
+
+safeeyes (3.3.0) noble; urgency=medium
+
+  * Fixed behavior on RPi OS and updated translations
+
+ -- Archisman Panigrahi <apandada1@gmail.com>  Sat, 20 Dec 2025 21:21:11 +0000
+
 safeeyes (3.2.0) noble; urgency=medium
 
   * Fixed XFCE multi-screen bug (thanks to @deltragon)

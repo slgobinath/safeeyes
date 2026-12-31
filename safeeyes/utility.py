@@ -45,6 +45,7 @@ gi.require_version("Gdk", "4.0")
 from gi.repository import Gdk
 from gi.repository import Gtk
 from gi.repository import GLib
+from gi.repository import Gio
 from gi.repository import GdkPixbuf
 from packaging.version import parse
 
@@ -71,8 +72,12 @@ LOCALE_PATH = os.path.join(BIN_DIRECTORY, "config/locale")
 SYSTEM_DESKTOP_FILE = os.path.join(
     BIN_DIRECTORY, "platform/io.github.slgobinath.SafeEyes.desktop"
 )
+SYSTEM_SETTINGS_DESKTOP_FILE = os.path.join(
+    BIN_DIRECTORY, "platform/io.github.slgobinath.SafeEyes.Settings.desktop"
+)
 SYSTEM_ICONS = os.path.join(BIN_DIRECTORY, "platform/icons")
 DESKTOP_ENVIRONMENT = None
+MOBILE_ENVIRONMENTS = ("phosh", "plasma-mobile", "sxmo")
 IS_WAYLAND = False
 
 
@@ -269,11 +274,35 @@ def load_plugins_config(safeeyes_config):
             config["error"] = False
         config["id"] = plugin["id"]
         config["icon"] = icon
-        config["enabled"] = plugin["enabled"]
-        config["active_plugin_config"] = plugin.get("settings")
+        config["mandatory"] = is_plugin_mandatory(config)
+        config["enabled"] = plugin["enabled"] or config["mandatory"]
 
         configs.append(config)
     return configs
+
+
+def is_plugin_mandatory(plugin_config: dict) -> bool:
+    """Check if the plugin cannot be disabled in the current desktop environment."""
+    return desktop_environment() in plugin_config.get("mandatory_environments", [])
+
+
+def mobile_environment() -> typing.Optional[str]:
+    """Detect mobile shells, which may also identify as their desktop variant."""
+    names = " ".join(
+        os.environ.get(variable, "")
+        for variable in (
+            "DESKTOP_SESSION",
+            "XDG_CURRENT_DESKTOP",
+            "XDG_SESSION_DESKTOP",
+            "GDMSESSION",
+        )
+    ).lower()
+    for environment in MOBILE_ENVIRONMENTS:
+        if environment in names:
+            return environment
+    if any(key.startswith("SXMO_") for key in os.environ):
+        return "sxmo"
+    return None
 
 
 def desktop_environment():
@@ -325,6 +354,7 @@ def desktop_environment():
     elif current_desktop is not None:
         if current_desktop.startswith("sway"):
             env = "sway"
+    env = mobile_environment() or env
     DESKTOP_ENVIRONMENT = env
     return env
 
@@ -353,6 +383,14 @@ def is_wayland():
     else:
         IS_WAYLAND = bool(re.search(b"wayland", output, re.IGNORECASE))
     return IS_WAYLAND
+
+
+def is_flatpak() -> bool:
+    """Determine if application is running inside flatpak.
+
+    This method is taken from GNOME's geary application.
+    """
+    return Gio.File.new_for_path("/.flatpak-info").query_exists()
 
 
 def execute_command(command, args=[]):
@@ -415,29 +453,6 @@ def load_css_file(style_sheet_path, priority, required=True):
     Gtk.StyleContext.add_provider_for_display(display, css_provider, priority)
 
 
-def initialize_safeeyes():
-    """Create the config file in XDG_CONFIG_HOME(or
-    ~/.config)/safeeyes directory.
-    """
-    logging.info("Copy the config files to XDG_CONFIG_HOME(or ~/.config)/safeeyes")
-
-    # Remove the ~/.config/safeeyes/safeeyes.json file
-    delete(CONFIG_FILE_PATH)
-
-    if not os.path.isdir(CONFIG_DIRECTORY):
-        mkdir(CONFIG_DIRECTORY)
-
-    # Copy the safeeyes.json
-    shutil.copy2(SYSTEM_CONFIG_FILE_PATH, CONFIG_FILE_PATH)
-    os.chmod(CONFIG_FILE_PATH, 0o666)
-
-    # initialize_safeeyes gets called when the configuration file is not present, which
-    # happens just after installation or manual deletion of
-    # .config/safeeyes/safeeyes.json file. In these cases, we want to force the creation
-    # of a startup entry
-    create_startup_entry(force=True)
-
-
 def cleanup_old_user_stylesheet():
     # Create the XDG_CONFIG_HOME(or ~/.config)/safeeyes/style directory
     if not os.path.isdir(STYLE_SHEET_DIRECTORY):
@@ -474,52 +489,6 @@ def cleanup_old_user_stylesheet():
             )
 
 
-def create_startup_entry(force=False):
-    """Create start up entry."""
-    startup_dir_path = os.path.join(HOME_DIRECTORY, ".config/autostart")
-    startup_entry = os.path.join(
-        startup_dir_path, "io.github.slgobinath.SafeEyes.desktop"
-    )
-    # until SafeEyes 2.1.5 the startup entry had another name
-    # https://github.com/slgobinath/SafeEyes/commit/684d16265a48794bb3fd670da67283fe4e2f591b#diff-0863348c2143a4928518a4d3661f150ba86d042bf5320b462ea2e960c36ed275L398
-    obsolete_entry = os.path.join(startup_dir_path, "safeeyes.desktop")
-
-    create_link = False
-
-    if force:
-        # if force is True, just create the link
-        create_link = True
-    else:
-        # if force is False, we want to avoid creating the startup symlink if it was
-        # manually deleted by the user, we want to create it only if a broken one is
-        # found
-        if os.path.islink(startup_entry):
-            # if the link exists, check if it is broken
-            try:
-                os.stat(startup_entry)
-            except FileNotFoundError:
-                # a FileNotFoundError will get thrown if the startup symlink is broken
-                create_link = True
-
-        if os.path.islink(obsolete_entry):
-            # if a link with the old naming exists, delete it and create a new one
-            create_link = True
-            delete(obsolete_entry)
-
-    if create_link:
-        # Create the folder if not exist
-        mkdir(startup_dir_path)
-
-        # Remove existing files
-        delete(startup_entry)
-
-        # Create the new startup entry
-        try:
-            os.symlink(SYSTEM_DESKTOP_FILE, startup_entry)
-        except OSError:
-            logging.error("Failed to create startup entry at %s" % startup_entry)
-
-
 def initialize_platform():
     """Copy icons and generate desktop entries."""
     logging.debug("Initialize the platform")
@@ -528,6 +497,9 @@ def initialize_platform():
     icons_dir_path = os.path.join(HOME_DIRECTORY, ".local/share/icons")
     desktop_entry = os.path.join(
         applications_dir_path, "io.github.slgobinath.SafeEyes.desktop"
+    )
+    settings_desktop_entry = os.path.join(
+        applications_dir_path, "io.github.slgobinath.SafeEyes.Settings.desktop"
     )
 
     # Create the folder if not exist
@@ -546,10 +518,33 @@ def initialize_platform():
         delete(desktop_entry)
 
         # Create a link
+        logging.debug(f"Create desktop entry at {desktop_entry}")
         try:
             os.symlink(SYSTEM_DESKTOP_FILE, desktop_entry)
         except OSError:
             logging.error("Failed to create desktop entry at %s" % desktop_entry)
+
+    # Create a desktop entry for the settings
+    if not os.path.exists(
+        os.path.join(
+            sys.prefix,
+            "share/applications/io.github.slgobinath.SafeEyes.Settings.desktop",
+        )
+    ):
+        # Create the folder if not exist
+        mkdir(applications_dir_path)
+
+        # Remove existing file
+        delete(settings_desktop_entry)
+
+        # Create a link
+        logging.debug(f"Create desktop entry at {settings_desktop_entry}")
+        try:
+            os.symlink(SYSTEM_SETTINGS_DESKTOP_FILE, settings_desktop_entry)
+        except OSError:
+            logging.error(
+                "Failed to create desktop entry at %s" % settings_desktop_entry
+            )
 
     # Add links for all icons
     for path, _dirnames, filenames in os.walk(SYSTEM_ICONS):
@@ -564,7 +559,14 @@ def initialize_platform():
             parent_dir = str(Path(local_icon).parent)
 
             if os.path.exists(global_icon):
-                # This icon is already added to the /usr/share/icons/hicolor folder
+                # This icon is already added to the /usr/share/icons/hicolor folder.
+                # No need to create a link but we delete potentially stale symlinks
+                # from e.g. past runs from a virtualenv that has been removed in the
+                # meantime to avoid ending up with hard-to-debug Safe Eyes without
+                # icons.
+                if os.path.lexists(local_icon):
+                    logging.debug(f"Delete duplicate icon link at {local_icon}")
+                    delete(local_icon)
                 continue
 
             # Create the directory if not exists
@@ -574,23 +576,11 @@ def initialize_platform():
             delete(local_icon)
 
             # Add a link for the icon
+            logging.debug(f"Create icon link at {local_icon}")
             try:
                 os.symlink(system_icon, local_icon)
             except OSError:
                 logging.error("Failed to create icon link at %s" % local_icon)
-
-
-def reset_config():
-    # Remove the ~/.config/safeeyes/safeeyes.json and safeeyes_style.css
-    delete(CONFIG_FILE_PATH)
-
-    # Copy the safeeyes.json and safeeyes_style.css
-    shutil.copy2(SYSTEM_CONFIG_FILE_PATH, CONFIG_FILE_PATH)
-
-    # Add write permission (e.g. if original file was stored in /nix/store)
-    os.chmod(CONFIG_FILE_PATH, 0o666)
-
-    create_startup_entry()
 
 
 def initialize_logging(debug):
@@ -689,8 +679,8 @@ def merge_plugins(config):
     else:
         user_plugins = []
 
-    # Create a list of existing plugins
-    for plugin in config["plugins"]:
+    # Update the existing plugins, and remove those which are no longer available
+    for plugin in list(config["plugins"]):
         plugin_id = plugin["id"]
         if plugin_id in system_plugins:
             plugin_config = __open_plugin_config(SYSTEM_PLUGINS_DIR, plugin_id)

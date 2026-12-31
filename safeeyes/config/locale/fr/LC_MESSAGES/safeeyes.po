@@ -6,9 +6,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "POT-Creation-Date: \n"
-"PO-Revision-Date: 2025-08-19 19:02+0000\n"
-"Last-Translator: AO Localisation Lab <ao_localization_lab@users.noreply."
-"hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-04-20 21:43+0000\n"
+"Last-Translator: \"AO yahoe.001\" "
+"<ao_yahoe.001@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/safe-eyes/"
 "translations/fr/>\n"
 "Language: fr\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 5.13\n"
+"X-Generator: Weblate 5.17.1-dev\n"
 
 # Short break
 msgid "Gently close your eyes"
@@ -54,33 +54,73 @@ msgstr "Marchez un peu"
 msgid "Lean back at your seat and relax"
 msgstr "Adossez-vous à votre siège et détendez-vous"
 
+# Short break
+msgid "Take five slow, deep breaths"
+msgstr "Respirez lentement et profondément cinq fois"
+
+# Short break
+msgid "Relax your shoulders and drop them away from your ears"
+msgstr "Détendez vos épaules et éloignez-les de vos oreilles"
+
+# Short break
+msgid "Unclench your jaw and relax your face"
+msgstr "Desserrez votre mâchoire et détendez votre visage"
+
+# Short break
+msgid "Stretch your neck gently from side to side"
+msgstr "Étirez doucement votre cou d’un côté à l’autre"
+
+# Short break
+msgid "Check your posture and sit back comfortably"
+msgstr "Pensez à votre posture et asseyez-vous confortablement"
+
+# Short break
+msgid "Stretch your wrists and fingers"
+msgstr "Étirez vos poignets et vos doigts"
+
+# Long break
+msgid "Stand up and stretch your back and legs"
+msgstr "Levez-vous et étirez votre dos et vos jambes"
+
+# Long break
+msgid "Walk around and refill your water"
+msgstr "Marchez un et remplissez votre verre d’eau"
+
+# Long break
+msgid "Step away from the screen and do a short mobility stretch"
+msgstr "Éloignez-vous de l’écran et étirez-vous quelques instants"
+
+# Long break
+msgid "Rest your eyes and focus on distant objects"
+msgstr "Reposez vos yeux et fixez des objets éloignés"
+
 # Commandline arg description
 msgid "show the about dialog"
 msgstr "afficher la boîte de dialogue À propos"
 
 # Commandline arg description
-msgid "disable the currently running safeeyes instance"
-msgstr "désactiver l’instance de safeeyes en cours"
+msgid "disable the currently running Safe Eyes instance"
+msgstr "désactiver l’instance de Safe Eyes en cours"
 
 # Commandline arg description
-msgid "enable the currently running safeeyes instance"
-msgstr "activer l’instance de safeyes en cours"
+msgid "enable the currently running Safe Eyes instance"
+msgstr "activer l’instance de Safe Eyes en cours"
 
 # Commandline arg description
-msgid "quit the running safeeyes instance and exit"
-msgstr "fermer l’instance de safeyes en cours et fermer"
+msgid "quit the running Safe Eyes instance and exit"
+msgstr "fermer l’instance de Safe Eyes en cours"
 
 # Commandline arg description
 msgid "show the settings dialog"
 msgstr "afficher la boîte de dialogue des paramètres"
 
 # Commandline arg description
-msgid "start safeeyes in debug mode"
-msgstr "démarrer safeeyes en mode de débogage"
+msgid "start Safe Eyes in debug mode"
+msgstr "démarrer Safe Eyes en mode de débogage"
 
 # Commandline arg description
-msgid "print the status of running safeeyes instance and exit"
-msgstr "imprimer l’état de l’instance safeeyes en cours et fermer"
+msgid "print the status of running Safe Eyes instance and exit"
+msgstr "imprimer l’état de l’instance Safe Eyes en cours et fermer"
 
 # Status message
 msgid "Safe Eyes is not running"
@@ -131,10 +171,6 @@ msgstr "Intervalle entre deux pauses (en minutes)"
 # Settings dialog
 msgid "Time to prepare for a break (in seconds)"
 msgstr "Durée de préparation à une pause (en secondes)"
-
-# Settings dialog
-msgid "Keyboard shortcuts disabled period (in seconds)"
-msgstr "Période de désactivation des raccourcis (en secondes)"
 
 # Settings dialog
 msgid "Postponement duration (in minutes)"
@@ -376,14 +412,12 @@ msgid "Screensaver"
 msgstr "Économiseur d’écran"
 
 # plugin/screensaver
-msgid "Lock the screen after long breaks by starting screensaver"
-msgstr ""
-"Verrouiller l’écran après les pauses longues en activant l’économiseur "
-"d’écran"
+msgid "Lock the screen after long breaks by starting screensaver/screen-lock"
+msgstr "Verrouiller l’écran après les pauses longues"
 
 # plugin/screensaver
-msgid "Custom screensaver command"
-msgstr "Commande personnalisée d’économiseur d’écran"
+msgid "Custom screensaver or screen-lock command"
+msgstr "Commande personnalisée pour l’économiseur ou le verrouillage d'écran"
 
 # plugin/screensaver
 msgid "Minimum seconds to skip without screensaver"
@@ -425,8 +459,12 @@ msgid "Show a tray icon in the notification area"
 msgstr "Afficher une icône dans la zone de notification"
 
 #: plugins/trayicon
-msgid "Show next break time in tray icon"
-msgstr "Afficher l’heure de la prochaine pause dans l’icône de notification"
+msgid "Show next break time in tray icon tooltip"
+msgstr ""
+
+#: plugins/trayicon
+msgid "Show only long break time in tray icon tooltip"
+msgstr ""
 
 #: plugins/trayicon
 msgid "Allow disabling Safe Eyes"
@@ -540,13 +578,6 @@ msgstr "Limiter le nombre de pauses sautées ou reportées d’affilée"
 msgid "Skipped or postponed %(num)d/%(allowed)d breaks in a row"
 msgstr "%(num)d/%(allowed)d pauses sautées ou reportées d’affilée"
 
-# plugin/screenshare
-msgid "Disable on Screen Sharing"
-msgstr ""
-
-msgid "Skip break if some app is sharing screen"
-msgstr ""
-
 # safeeyes/platform/io.github.slgobinath.SafeEyes.desktop
 msgid "RSI Prevention"
 msgstr "Prévention des lésions attribuables au travail répétitif"
@@ -620,6 +651,86 @@ msgstr "secondes"
 #, python-format
 msgid "Please install one of the command-line tools: %s"
 msgstr "Installez l’un des outils de ligne de commande : %s"
+
+msgid "Skipping/postponing disabled period (in seconds)"
+msgstr "Durée de saut, de report de la période de désactivation (en secondes)"
+
+msgid "take a short break now"
+msgstr "prendre une courte pause maintenant"
+
+msgid "take a long break now"
+msgstr "prendre une longue pause maintenant"
+
+msgid "Fade in when breaks start"
+msgstr "Fondu au début des pauses"
+
+msgid "Fade in duration (in milliseconds)"
+msgstr "Durée du fondu (en millisecondes)"
+
+msgid "Keep editing"
+msgstr ""
+
+msgid "There are unsaved changes. Do you want to save them?"
+msgstr ""
+
+msgid "OK"
+msgstr ""
+
+msgid "Apply"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Managed automatically for this desktop env."
+msgstr ""
+
+msgid "Safe Eyes wants to run in the background."
+msgstr ""
+
+msgid "Startup"
+msgstr ""
+
+msgid "Automatically start on login"
+msgstr ""
+
+msgid "Request autostart"
+msgstr ""
+
+msgid "Disable autostart"
+msgstr ""
+
+msgid "Could not change autostart"
+msgstr ""
+
+msgid "Your desktop environment denied the request or does not support it."
+msgstr ""
+
+msgid ""
+"Phosh does not support this. You can add or remove Safe Eyes in GNOME "
+"Tweaks, under Startup Applications."
+msgstr ""
+
+#~ msgid "Show next break time in tray icon"
+#~ msgstr "Afficher l’heure de la prochaine pause dans l’icône de notification"
+
+# Commandline arg description
+#~ msgid "print the status of running safeeyes instance and exit"
+#~ msgstr "imprimer l’état de l’instance Safe Eyes en cours et fermer"
+
+# Settings dialog
+#~ msgid "Keyboard shortcuts disabled period (in seconds)"
+#~ msgstr "Période de désactivation des raccourcis (en secondes)"
+
+# plugin/screensaver
+#~ msgid "Lock the screen after long breaks by starting screensaver"
+#~ msgstr ""
+#~ "Verrouiller l’écran après les pauses longues en activant l’économiseur "
+#~ "d’écran"
+
+# plugin/screensaver
+#~ msgid "Custom screensaver command"
+#~ msgstr "Commande personnalisée d’économiseur d’écran"
 
 # Short break
 #~ msgid "Tightly close your eyes"

@@ -32,7 +32,7 @@ import typing
 Safe Eyes tray icon plugin
 """
 
-tray_icon = None
+tray_icon: typing.Optional["TrayIcon"] = None
 safeeyes_config = None
 
 SNI_NODE_INFO = Gio.DBusNodeInfo.new_for_xml(
@@ -50,10 +50,18 @@ SNI_NODE_INFO = Gio.DBusNodeInfo.new_for_xml(
         <property name="IconThemePath" type="s" access="read"/>
         <property name="Status" type="s" access="read"/>
         <signal name="NewIcon"/>
-        <signal name="NewTooltip"/>
+        <signal name="NewToolTip"/>
 
         <method name="ProvideXdgActivationToken">
             <arg name="token" type="s" direction="in"/>
+        </method>
+        <method name="Activate">
+            <arg name="x" type="i" direction="in"/>
+            <arg name="y" type="i" direction="in"/>
+        </method>
+        <method name="SecondaryActivate">
+            <arg name="x" type="i" direction="in"/>
+            <arg name="y" type="i" direction="in"/>
         </method>
 
         <property name="XAyatanaLabel" type="s" access="read"/>
@@ -294,7 +302,7 @@ class DBusMenuService(DBusService):
 
         ret = (
             self.revision,
-            (0, {"children-display": GLib.Variant("s", "submenu")}, children),
+            (parent_id, {"children-display": GLib.Variant("s", "submenu")}, children),
         )
 
         return ret
@@ -378,8 +386,14 @@ class StatusNotifierItemService(DBusService):
     Menu = None
 
     last_activation_token: typing.Optional[str] = None
+    watcher_watcher_id: typing.Optional[int] = None
 
-    def __init__(self, session_bus, menu_items):
+    def __init__(
+        self,
+        session_bus,
+        menu_items,
+        on_secondary_activate: typing.Optional[typing.Callable[[], None]] = None,
+    ):
         super().__init__(
             interface_info=SNI_NODE_INFO,
             object_path=self.DBUS_SERVICE_PATH,
@@ -387,14 +401,26 @@ class StatusNotifierItemService(DBusService):
         )
 
         self.bus = session_bus
+        self._on_secondary_activate = on_secondary_activate
 
         self._menu = DBusMenuService(session_bus, menu_items)
         self.Menu = self._menu.DBUS_SERVICE_PATH
 
-    def register(self):
+    def register(self) -> None:
         self._menu.register()
         super().register()
 
+        # when there already is a watcher, __register gets called instantly
+        # it also gets called again anytime the watcher disappears and reappears
+        self.watcher_watcher_id = Gio.bus_watch_name(
+            Gio.BusType.SESSION,
+            "org.kde.StatusNotifierWatcher",
+            Gio.BusNameWatcherFlags.NONE,
+            lambda *args: self.__register(),
+            None,
+        )
+
+    def __register(self) -> None:
         watcher = Gio.DBusProxy.new_sync(
             connection=self.bus,
             flags=Gio.DBusProxyFlags.DO_NOT_LOAD_PROPERTIES,
@@ -405,11 +431,22 @@ class StatusNotifierItemService(DBusService):
             cancellable=None,
         )
 
-        watcher.RegisterStatusNotifierItem("(s)", self.DBUS_SERVICE_PATH)
+        # Note that according to the (freedesktop) spec, we should own the name
+        # org.freedesktop.StatusNotifierItem-PID-ID and pass that to the watcher
+        # instead
+        # with the path being hardcoded at /StatusNotifierItem
+        # The spec behaviour is worse for flatpak, however, as it requires owning a
+        # pretty generic name.
+        # Note that libappindicator/ayatana also used this non-standard behaviour -
+        # this must be pretty well supported then.
+        watcher.RegisterStatusNotifierItem("(s)", self.DBUS_SERVICE_PATH)  # type: ignore[attr-defined]
 
     def unregister(self):
         super().unregister()
         self._menu.unregister()
+
+        Gio.bus_unwatch_name(self.watcher_watcher_id)
+        self.watcher_watcher_id = None
 
     def set_items(self, items):
         self._menu.set_items(items)
@@ -422,7 +459,7 @@ class StatusNotifierItemService(DBusService):
     def set_tooltip(self, title, description):
         self.ToolTip = ("", [], title, description)
 
-        self.emit_signal("NewTooltip")
+        self.emit_signal("NewToolTip")
 
     def set_xayatanalabel(self, label):
         self.XAyatanaLabel = label
@@ -431,6 +468,14 @@ class StatusNotifierItemService(DBusService):
 
     def ProvideXdgActivationToken(self, token: str) -> None:
         self.last_activation_token = token
+
+    def Activate(self, x: int, y: int) -> None:
+        # The tray item is menu-driven, so primary activation is handled by the host.
+        return None
+
+    def SecondaryActivate(self, x: int, y: int) -> None:
+        if self._on_secondary_activate is not None:
+            self._on_secondary_activate()
 
 
 class TrayIcon:
@@ -441,8 +486,12 @@ class TrayIcon:
 
     _resume_timeout_id: typing.Optional[int] = None
 
+    _session_bus: typing.Optional[Gio.DBusConnection] = None
+
     def __init__(self, context: Context, plugin_config):
         self.context = context
+        # Mobile shells have no system tray, show a resident notification instead
+        self.uses_notification = context.desktop in utility.MOBILE_ENVIRONMENTS
         self.on_show_settings = context.api.show_settings
         self.on_show_about = context.api.show_about
         self.quit = context.api.quit
@@ -458,14 +507,39 @@ class TrayIcon:
         self.allow_disabling = plugin_config["allow_disabling"]
         self.menu_locked = False
 
-        session_bus = Gio.bus_get_sync(Gio.BusType.SESSION)
-
-        self.sni_service = StatusNotifierItemService(
-            session_bus, menu_items=self.get_items()
-        )
-        self.sni_service.register()
+        self.sni_service = self._create_service()
 
         self.update_tooltip()
+
+    def _create_service(self):
+        """Create the service that shows the menu to the user."""
+        if self.uses_notification:
+            # Imported here, since the tray icon itself does not need libnotify
+            from safeeyes.plugins.trayicon.resident_notification import (
+                NotificationService,
+            )
+
+            return NotificationService(self.context, self.get_items())
+
+        # This is using a separate dbus connection on purpose
+        # StatusNotifierWatcher does not have an unregister method - the spec instead
+        # says that the watcher should detect the item "going away from the bus"
+        # in practice, this means that the connection closing is detected by the watcher
+        # which can only happen if we use our own connection, and close it manually
+        self._session_bus = Gio.DBusConnection.new_for_address_sync(
+            Gio.dbus_address_get_for_bus_sync(Gio.BusType.SESSION),
+            Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT
+            | Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION,
+        )
+
+        sni_service = StatusNotifierItemService(
+            self._session_bus,
+            menu_items=self.get_items(),
+            on_secondary_activate=self.on_secondary_activate,
+        )
+        sni_service.register()
+
+        return sni_service
 
     def initialize(self, plugin_config):
         """Initialize the tray icon by setting the config."""
@@ -474,6 +548,11 @@ class TrayIcon:
 
         self.update_menu()
         self.update_tooltip()
+
+    def unregister(self) -> None:
+        self.sni_service.unregister()
+        if self._session_bus is not None:
+            self._session_bus.close_sync()
 
     def get_items(self):
         breaks_found = self.has_breaks()
@@ -687,8 +766,9 @@ class TrayIcon:
         """
         logging.info("Update next break information")
         self.date_time = dateTime
-        self.update_menu()
-        self.update_tooltip()
+        if self.active:
+            self.update_menu()
+            self.update_tooltip()
 
     def get_next_break_time(self):
         if not (self.has_breaks() and self.active and self.date_time):
@@ -709,6 +789,16 @@ class TrayIcon:
     def on_manual_break_clicked(self, break_type):
         """Trigger a break manually."""
         self.take_break(break_type)
+
+    def on_secondary_activate(self) -> None:
+        """Handle a middle-click on the tray icon."""
+        if not self.active or self.menu_locked:
+            return
+
+        if not self.has_breaks(BreakType.SHORT_BREAK):
+            return
+
+        self.on_manual_break_clicked(BreakType.SHORT_BREAK)
 
     def on_enable_clicked(self):
         """Handle 'Enable Safe Eyes' menu action.
@@ -767,6 +857,7 @@ class TrayIcon:
 
             self.sni_service.set_icon("io.github.slgobinath.SafeEyes-disabled")
             self.update_menu()
+            self.update_tooltip()
 
     def enable_ui(self):
         """Change the UI to enabled state."""
@@ -776,6 +867,7 @@ class TrayIcon:
 
             self.sni_service.set_icon("io.github.slgobinath.SafeEyes-enabled")
             self.update_menu()
+            self.update_tooltip()
 
     def __resume(self):
         """Reenable Safe Eyes after the given timeout."""
@@ -858,9 +950,30 @@ def on_stop_break():
 
 def on_start():
     """Enable the tray icon."""
+    tray_icon.wakeup_time = None
     tray_icon.enable_ui()
 
 
 def on_stop():
     """Disable the tray icon."""
     tray_icon.disable_ui()
+
+
+def on_activate():
+    """Show the notification again when Safe Eyes is launched again."""
+    if tray_icon.uses_notification:
+        tray_icon.sni_service.refresh()
+
+
+def on_exit():
+    """Remove the tray icon or the notification."""
+    disable()
+
+
+def disable() -> None:
+    """Disable the tray icon plugin."""
+    global tray_icon
+
+    if tray_icon:
+        tray_icon.unregister()
+        tray_icon = None

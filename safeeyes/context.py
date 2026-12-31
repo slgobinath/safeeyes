@@ -18,6 +18,7 @@
 
 from collections.abc import MutableMapping
 import datetime
+import gettext
 import typing
 
 from safeeyes import utility
@@ -63,6 +64,12 @@ class API:
     def take_break(self, break_type: typing.Optional[BreakType] = None) -> None:
         utility.execute_main_thread(self._application.take_break, break_type)
 
+    def release_keyboard(self) -> None:
+        self._application.break_screen.release_keyboard()
+
+    def restore_keyboard(self) -> None:
+        self._application.break_screen.restore_keyboard()
+
     def has_breaks(self, break_type=None) -> bool:
         return self._application.safe_eyes_core.has_breaks(break_type)
 
@@ -78,7 +85,8 @@ class Context(MutableMapping):
     api: API
     desktop: str
     is_wayland: bool
-    locale: str
+    is_flatpak: bool
+    locale: gettext.NullTranslations
     session: dict[str, typing.Any]
     state: State
 
@@ -92,13 +100,14 @@ class Context(MutableMapping):
     def __init__(
         self,
         api: API,
-        locale: str,
+        locale: gettext.NullTranslations,
         version: str,
         session: dict[str, typing.Any],
     ) -> None:
         self.version = version
         self.desktop = utility.desktop_environment()
         self.is_wayland = utility.is_wayland()
+        self.is_flatpak = utility.is_flatpak()
         self.locale = locale
         self.session = session
         self.state = State.START

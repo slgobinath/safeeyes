@@ -8,7 +8,7 @@
         <name>Gobinath</name>
     </developer>
 
-    <summary>A FOSS tool for Linux users to reduce and prevent repetitive strain injury (RSI)</summary>
+    <summary>Protect your eyes from eye strain</summary>
 
     <metadata_license>CC0-1.0</metadata_license>
     <project_license>GPL-3.0</project_license>
@@ -38,21 +38,104 @@
     <screenshots>
         <screenshot type="default">
             <caption>Safe Eyes short break screen.</caption>
-            <image>https://slgobinath.github.io/SafeEyes/images/safeeyes_1.png</image>
+            <image>https://slgobinath.github.io/safeeyes/images/safeeyes_1.png</image>
         </screenshot>
         <screenshot>
             <caption>Safe Eyes long break screen.</caption>
-            <image>https://slgobinath.github.io/SafeEyes/images/safeeyes_3.png</image>
+            <image>https://slgobinath.github.io/safeeyes/images/safeeyes_3.png</image>
         </screenshot>
         <screenshot>
             <caption>Safe Eyes settings window.</caption>
-            <image>https://slgobinath.github.io/SafeEyes/images/safeeyes_6.png</image>
+            <image>https://slgobinath.github.io/safeeyes/images/safeeyes_6.png</image>
         </screenshot>
     </screenshots>
 
-    <url type="homepage">https://slgobinath.github.io/SafeEyes/</url>
+    <url type="homepage">https://slgobinath.github.io/safeeyes/</url>
+    <url type="bugtracker">https://github.com/slgobinath/safeeyes/issues</url>
+    <url type="vcs-browser">https://github.com/slgobinath/safeeyes</url>
 
     <releases>
+        <release version="3.7.91" date="2026-12-31">
+            <url>https://github.com/slgobinath/safeeyes/releases/tag/v3.7.91</url>
+            <description>
+                <p>Fix flatpak autostart</p>
+            </description>
+        </release>
+        <release version="3.7.9" date="2026-12-31">
+            <url>https://github.com/slgobinath/safeeyes/releases/tag/v3.7.9</url>
+            <description>
+                <p>Mobile friendly version that works in Phosh, Plasma Mobile and sxmo</p>
+            </description>
+        </release>
+        <release version="3.7.1" date="2026-12-24">
+            <url>https://github.com/slgobinath/safeeyes/releases/tag/v3.7.1</url>
+            <description>
+                <p>allow taking breaks in the pre-break time and also translation updates</p>
+            </description>
+        </release>
+        <release version="3.7.0" date="2026-12-03">
+            <url>https://github.com/slgobinath/safeeyes/releases/tag/v3.7.0</url>
+            <description>
+                <p>lockscreen behavior bugfix in KDE and GNOME (#914 and #855)</p>
+            </description>
+        </release>
+        <release version="3.6.3" date="2026-11-26">
+            <url>https://github.com/slgobinath/safeeyes/releases/tag/v3.6.3</url>
+            <description>
+                <p>Fix do not disturb behavior for wlroots-based environments</p>
+            </description>
+        </release>
+        <release version="3.6.2" date="2026-11-25">
+            <url>https://github.com/slgobinath/safeeyes/releases/tag/v3.6.2</url>
+            <description>
+                <p>translation update</p>
+            </description>
+        </release>
+        <release version="3.6.1" date="2026-11-15">
+            <url>https://github.com/slgobinath/safeeyes/releases/tag/v3.6.1</url>
+            <description>
+                <p>update translations</p>
+            </description>
+        </release>
+        <release version="3.6.0" date="2026-11-13">
+            <url>https://github.com/slgobinath/safeeyes/releases/tag/v3.6.0</url>
+            <description>
+                <p>apply/save in settings and various bugfixes and updated translations</p>
+            </description>
+        </release>
+        <release version="3.5.1" date="2026-09-05">
+            <url>https://github.com/slgobinath/safeeyes/releases/tag/v3.5.1</url>
+            <description>
+                <p>Fix smartpause with pywayland</p>
+            </description>
+        </release>
+        <release version="3.5.0" date="2026-04-23">
+            <url>https://github.com/slgobinath/safeeyes/releases/tag/v3.5.0</url>
+            <description>
+                <p>break fade-in, bugfix for running from source and missing breaks, updated translations</p>
+            </description>
+        </release>
+        <release version="3.4.1" date="2026-04-19">
+            <url>https://github.com/slgobinath/safeeyes/releases/tag/v3.4.1</url>
+            <description>
+                <p>New breaks and new translations</p>
+            </description>
+        </release>
+        <release version="3.4.0" date="2026-04-12">
+            <url>https://github.com/slgobinath/safeeyes/releases/tag/v3.4.0</url>
+            <description>
+                <p>command line arguments for short and long break, middle click tray icon to activate break</p>
+            </description>
+        </release>
+        <release version="3.3.3" date="2026-04-05">
+            <url>https://github.com/slgobinath/safeeyes/releases/tag/v3.3.3</url>
+            <description>
+                <p>Bigger image in break screens and translation updates</p>
+            </description>
+        </release>
+        <release version="3.3.2" date="2026-03-31" />
+        <release version="3.3.1" date="2026-01-17" />
+        <release version="3.3.0" date="2025-12-20" />
         <release version="3.2.0" date="2025-10-02" />
         <release version="3.1.0" date="2025-09-21" />
         <release version="3.0.1" date="2025-09-11" />
@@ -74,6 +157,15 @@
         <release version="2.1.5" date="2023-01-06" />
         <release version="2.1.4" date="2022-11-20" />
     </releases>
+
+    <requires>
+        <display_length compare="ge">360</display_length>
+    </requires>
+    <supports>
+        <control>pointing</control>
+        <control>keyboard</control>
+        <control>touch</control>
+    </supports>
 
     <content_rating type="oars-1.1" />
 

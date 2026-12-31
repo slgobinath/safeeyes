@@ -58,13 +58,23 @@ along with this program.  If not, see &lt;https://www.gnu.org/licenses/&gt;.</pr
             <property name="hexpand">1</property>
             <property name="orientation">vertical</property>
             <child>
+              <object class="GtkImage" id="img_app_icon">
+                <property name="visible">1</property>
+                <property name="halign">center</property>
+                <property name="valign">center</property>
+                <property name="margin-top">10</property>
+                <property name="margin-bottom">4</property>
+                <property name="icon-name">io.github.slgobinath.SafeEyes</property>
+                <property name="pixel-size">72</property>
+              </object>
+            </child>
+            <child>
               <object class="GtkLabel" id="lbl_app_name">
                 <property name="visible">1</property>
                 <property name="halign">center</property>
                 <property name="valign">center</property>
                 <property name="margin-top">10</property>
                 <property name="margin-bottom">10</property>
-                <property name="label">Safe Eyes 3.2.0</property>
                 <property name="justify">center</property>
                 <property name="hexpand">1</property>
                 <property name="vexpand">1</property>
@@ -108,14 +118,14 @@ along with this program.  If not, see &lt;https://www.gnu.org/licenses/&gt;.</pr
             </child>
             <child>
               <object class="GtkLinkButton" id="btn_url">
-                <property name="label">https://slgobinath.github.io/SafeEyes</property>
+                <property name="label">https://slgobinath.github.io/safeeyes</property>
                 <property name="visible">1</property>
                 <property name="can-focus">1</property>
                 <property name="focus-on-click">0</property>
                 <property name="receives-default">1</property>
                 <property name="halign">center</property>
                 <property name="has-frame">0</property>
-                <property name="uri">https://slgobinath.github.io/SafeEyes</property>
+                <property name="uri">https://slgobinath.github.io/safeeyes</property>
               </object>
             </child>
           </object>
@@ -140,7 +150,7 @@ along with this program.  If not, see &lt;https://www.gnu.org/licenses/&gt;.</pr
                 <property name="focus-on-click">0</property>
                 <property name="receives-default">1</property>
                 <property name="halign">center</property>
-                <property name="uri">https://github.com/slgobinath/SafeEyes/graphs/contributors?type=a</property>
+                <property name="uri">https://github.com/slgobinath/safeeyes/graphs/contributors?type=a</property>
               </object>
             </child>
             <child>
@@ -163,7 +173,7 @@ along with this program.  If not, see &lt;https://www.gnu.org/licenses/&gt;.</pr
                 <property name="receives-default">True</property>
                 <property name="halign">center</property>
                 <property name="has-frame">0</property>
-                <property name="uri">https://github.com/slgobinath/SafeEyes?tab=readme-ov-file#how-you-can-help-improving-translation-of-safe-eyes</property>
+                <property name="uri">https://github.com/slgobinath/safeeyes?tab=readme-ov-file#how-you-can-help-improving-translation-of-safe-eyes</property>
               </object>
             </child>
           </object>

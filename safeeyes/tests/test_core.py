@@ -17,9 +17,11 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import datetime
+import gettext
 import pytest
 import typing
 
+from safeeyes import configuration
 from safeeyes import context
 from safeeyes import core
 from safeeyes import model
@@ -129,6 +131,14 @@ class TestSafeEyesCore:
             return handle
 
         yield create_handle
+
+    def get_context(self) -> context.Context:
+        return context.Context(
+            api=mock.Mock(spec=context.API),
+            locale=gettext.NullTranslations(),
+            version="0.0.0",
+            session={},
+        )
 
     def run_next_break(
         self,
@@ -252,10 +262,8 @@ class TestSafeEyesCore:
         ) == datetime.datetime.fromisoformat(string)
 
     def test_start_empty(self, sequential_threading: SequentialThreadingFixture):
-        ctx = context.Context(
-            api=mock.Mock(spec=context.API), locale="en_US", version="0.0.0", session={}
-        )
-        config = model.Config(
+        ctx = self.get_context()
+        config = configuration.Config(
             user_config={
                 "short_breaks": [],
                 "long_breaks": [],
@@ -280,10 +288,8 @@ class TestSafeEyesCore:
         on_update_next_break.assert_not_called()
 
     def test_start(self, sequential_threading: SequentialThreadingFixture):
-        ctx = context.Context(
-            api=mock.Mock(spec=context.API), locale="en_US", version="0.0.0", session={}
-        )
-        config = model.Config(
+        ctx = self.get_context()
+        config = configuration.Config(
             user_config={
                 "short_breaks": [
                     {"name": "break 1"},
@@ -335,15 +341,13 @@ class TestSafeEyesCore:
         sequential_threading: SequentialThreadingFixture,
         time_machine: TimeMachineFixture,
     ):
-        ctx = context.Context(
-            api=mock.Mock(spec=context.API), locale="en_US", version="0.0.0", session={}
-        )
+        ctx = self.get_context()
         short_break_duration = 15  # seconds
         short_break_interval = 15  # minutes
         pre_break_warning_time = 10  # seconds
         long_break_duration = 60  # seconds
         long_break_interval = 75  # minutes
-        config = model.Config(
+        config = configuration.Config(
             user_config={
                 "short_breaks": [
                     {"name": "break 1"},
@@ -461,16 +465,14 @@ class TestSafeEyesCore:
         sequential_threading: SequentialThreadingFixture,
         time_machine: TimeMachineFixture,
     ):
-        """Example taken from https://github.com/slgobinath/SafeEyes/issues/640."""
-        ctx = context.Context(
-            api=mock.Mock(spec=context.API), locale="en_US", version="0.0.0", session={}
-        )
+        """Example taken from https://github.com/slgobinath/safeeyes/issues/640."""
+        ctx = self.get_context()
         short_break_duration = 300  # seconds = 5min
         short_break_interval = 25  # minutes
         pre_break_warning_time = 10  # seconds
         long_break_duration = 1800  # seconds = 30min
         long_break_interval = 100  # minutes
-        config = model.Config(
+        config = configuration.Config(
             user_config={
                 "short_breaks": [
                     {"name": "break 1"},
@@ -578,15 +580,13 @@ class TestSafeEyesCore:
         time_machine: TimeMachineFixture,
     ):
         """Test idling for short amount of time."""
-        ctx = context.Context(
-            api=mock.Mock(spec=context.API), locale="en_US", version="0.0.0", session={}
-        )
+        ctx = self.get_context()
         short_break_duration = 15  # seconds
         short_break_interval = 15  # minutes
         pre_break_warning_time = 10  # seconds
         long_break_duration = 60  # seconds
         long_break_interval = 75  # minutes
-        config = model.Config(
+        config = configuration.Config(
             user_config={
                 "short_breaks": [
                     {"name": "break 1"},
@@ -721,15 +721,13 @@ class TestSafeEyesCore:
         time_machine: TimeMachineFixture,
     ):
         """Test idling for longer than long break time."""
-        ctx = context.Context(
-            api=mock.Mock(spec=context.API), locale="en_US", version="0.0.0", session={}
-        )
+        ctx = self.get_context()
         short_break_duration = 15  # seconds
         short_break_interval = 15  # minutes
         pre_break_warning_time = 10  # seconds
         long_break_duration = 60  # seconds
         long_break_interval = 75  # minutes
-        config = model.Config(
+        config = configuration.Config(
             user_config={
                 "short_breaks": [
                     {"name": "break 1"},
@@ -879,15 +877,13 @@ class TestSafeEyesCore:
 
         This used to skip all the short breaks too.
         """
-        ctx = context.Context(
-            api=mock.Mock(spec=context.API), locale="en_US", version="0.0.0", session={}
-        )
+        ctx = self.get_context()
         short_break_duration = 15  # seconds
         short_break_interval = 15  # minutes
         pre_break_warning_time = 10  # seconds
         long_break_duration = 60  # seconds
         long_break_interval = 75  # minutes
-        config = model.Config(
+        config = configuration.Config(
             user_config={
                 "short_breaks": [
                     {"name": "break 1"},

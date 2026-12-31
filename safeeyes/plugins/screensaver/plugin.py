@@ -28,11 +28,13 @@ import gi
 
 gi.require_version("Gio", "2.0")
 from gi.repository import Gio
+from gi.repository import GLib
 
 from safeeyes import utility
+from safeeyes.context import Context
 from safeeyes.model import TrayAction
 
-context = None
+context: typing.Optional[Context] = None
 is_long_break: bool = False
 user_locked_screen = False
 lock_screen_command: typing.Union[list[str], typing.Callable[[], None], None] = None
@@ -60,6 +62,21 @@ def __lock_screen_command() -> typing.Union[list[str], typing.Callable[[], None]
     """
     desktop_session = os.environ.get("DESKTOP_SESSION")
     current_desktop = os.environ.get("XDG_CURRENT_DESKTOP")
+    kde_full_session = os.environ.get("KDE_FULL_SESSION") == "true"
+    current_desktop_is_kde = (
+        current_desktop is not None and "kde" in current_desktop.lower()
+    )
+
+    def kde_lock_screen() -> None:
+        # Note that this is unfortunately a non-standard KDE extension.
+        # See https://gitlab.gnome.org/GNOME/gnome-settings-daemon/-/issues/632
+        # for details.
+        __lock_screen_dbus(
+            destination="org.freedesktop.ScreenSaver",
+            path="/ScreenSaver",
+            method="Lock",
+        )
+
     if desktop_session is not None:
         desktop_session = desktop_session.lower()
         if (
@@ -87,16 +104,10 @@ def __lock_screen_command() -> typing.Union[list[str], typing.Callable[[], None]
             desktop_session == "kde"
             or "plasma" in desktop_session
             or desktop_session.startswith("kubuntu")
-            or os.environ.get("KDE_FULL_SESSION") == "true"
+            or kde_full_session
+            or current_desktop_is_kde
         ):
-            # Note that this is unfortunately a non-standard KDE extension.
-            # See https://gitlab.gnome.org/GNOME/gnome-settings-daemon/-/issues/632
-            # for details.
-            return lambda: __lock_screen_dbus(
-                destination="org.freedesktop.ScreenSaver",
-                path="/ScreenSaver",
-                method="Lock",
-            )
+            return kde_lock_screen
         elif (
             desktop_session in ["gnome", "unity", "budgie-desktop"]
             or desktop_session.startswith("ubuntu")
@@ -116,6 +127,8 @@ def __lock_screen_command() -> typing.Union[list[str], typing.Callable[[], None]
             ):
                 # Gnome 2
                 return ["gnome-screensaver-command", "--lock"]
+    elif kde_full_session or current_desktop_is_kde:
+        return kde_lock_screen
     return None
 
 
@@ -130,7 +143,10 @@ def __lock_screen_dbus(destination: str, path: str, method: str) -> None:
         interface_name=destination,
     )
 
-    dbus_proxy.call_sync(method, None, Gio.DBusCallFlags.NONE, -1)
+    try:
+        dbus_proxy.call_sync(method, None, Gio.DBusCallFlags.NONE, -1)
+    except GLib.Error:
+        logging.exception("Failed to lock the screen using D-Bus")
 
 
 def __lock_screen_later():
@@ -144,10 +160,22 @@ def __lock_screen_now() -> None:
     if lock_screen_command is None:
         return
 
-    if isinstance(lock_screen_command, list):
-        utility.execute_command(lock_screen_command)
-    else:
-        lock_screen_command()
+    if context is not None:
+        context.api.release_keyboard()
+
+    try:
+        if isinstance(lock_screen_command, list):
+            utility.execute_command(lock_screen_command)
+        else:
+            lock_screen_command()
+    finally:
+        if context is not None:
+            context.api.restore_keyboard()
+
+
+def __lock_screen_in_background() -> None:
+    """Lock the screen without blocking the GTK main loop."""
+    utility.start_thread(__lock_screen_now)
 
 
 def init(ctx, safeeyes_config, plugin_config):
@@ -194,7 +222,7 @@ def on_stop_break():
     min_seconds.
     """
     if user_locked_screen or (is_long_break and seconds_passed >= min_seconds):
-        __lock_screen_now()
+        __lock_screen_in_background()
 
 
 def get_tray_action(break_obj) -> list[TrayAction]:
@@ -203,7 +231,7 @@ def get_tray_action(break_obj) -> list[TrayAction]:
             "Lock screen now",
             tray_icon_path,
             "system-lock-screen",
-            __lock_screen_now,
+            __lock_screen_in_background,
             single_use=False,
         ),
         TrayAction.build(

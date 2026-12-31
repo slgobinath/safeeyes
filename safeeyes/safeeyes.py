@@ -21,8 +21,11 @@ application.
 """
 
 import atexit
+import gettext
 import logging
 from importlib import metadata
+from pathlib import Path
+import re
 import typing
 
 import gi
@@ -30,6 +33,7 @@ from safeeyes import context, utility
 from safeeyes.ui.about_dialog import AboutDialog
 from safeeyes.ui.break_screen import BreakScreen
 from safeeyes.ui.required_plugin_dialog import RequiredPluginDialog
+from safeeyes.configuration import Config
 from safeeyes.model import BreakType, State, RequiredPluginException
 from safeeyes.translations import translate as _
 from safeeyes.plugin_manager import PluginManager
@@ -39,7 +43,43 @@ from safeeyes.ui.settings_dialog import SettingsDialog
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk, Gio, GLib
 
-SAFE_EYES_VERSION = metadata.version("safeeyes")
+
+def _safeeyes_version() -> str:
+    pyproject_path = Path(__file__).resolve().parent.parent / "pyproject.toml"
+
+    # Running from a source checkout: use the local project metadata.
+    if pyproject_path.is_file():
+        pyproject_text = pyproject_path.read_text(encoding="utf-8")
+
+        try:
+            import tomllib
+
+            pyproject = tomllib.loads(pyproject_text)
+            version = pyproject["project"]["version"]
+            return f"{version}+development"
+        except ModuleNotFoundError:
+            pass
+        except (ValueError, KeyError, TypeError):
+            # Fall back to regex parsing for compatibility and resilience.
+            pass
+
+        match = re.search(
+            r'(?ms)^\[project\].*?^version\s*=\s*"([^"]+)"',
+            pyproject_text,
+        )
+        if match is None:
+            raise RuntimeError("Could not parse project version from pyproject.toml")
+
+        return f"{match.group(1)}+development"
+
+    # Installed package: use distribution metadata.
+    try:
+        return metadata.version("safeeyes")
+    except metadata.PackageNotFoundError as error:
+        raise RuntimeError("Could not determine Safe Eyes version") from error
+
+
+SAFE_EYES_VERSION = _safeeyes_version()
 
 
 class SafeEyes(Gtk.Application):
@@ -51,18 +91,18 @@ class SafeEyes(Gtk.Application):
     break_screen: BreakScreen
     safe_eyes_core: SafeEyesCore
     plugins_manager: PluginManager
-    system_locale: str
+    system_locale: gettext.NullTranslations
+    config: Config
 
     _settings_dialog: typing.Optional[SettingsDialog] = None
 
-    def __init__(self, system_locale: str, config) -> None:
+    def __init__(self, system_locale: gettext.NullTranslations) -> None:
         super().__init__(
             application_id="io.github.slgobinath.SafeEyes",
             flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE,
         )
 
         self.active = False
-        self.config = config
         self._status = ""
         self.system_locale = system_locale
 
@@ -75,18 +115,20 @@ class SafeEyes(Gtk.Application):
             ("about", "a", _("show the about dialog")),
             ("settings", "s", _("show the settings dialog")),
             ("take-break", "t", _("Take a break now").lower()),
+            ("short-break", "b", f"{_('take a short break now').lower()}"),
+            ("long-break", "l", f"{_('take a long break now').lower()}"),
             # activate action
-            ("disable", "d", _("disable the currently running safeeyes instance")),
-            ("enable", "e", _("enable the currently running safeeyes instance")),
-            ("quit", "q", _("quit the running safeeyes instance and exit")),
+            ("disable", "d", _("disable the currently running Safe Eyes instance")),
+            ("enable", "e", _("enable the currently running Safe Eyes instance")),
+            ("quit", "q", _("quit the running Safe Eyes instance and exit")),
             # special handling
             (
                 "status",
                 None,
-                _("print the status of running safeeyes instance and exit"),
+                _("print the status of running Safe Eyes instance and exit"),
             ),
             # toggle
-            ("debug", None, _("start safeeyes in debug mode")),
+            ("debug", None, _("start Safe Eyes in debug mode")),
             # TODO: translate
             ("version", None, "show program's version number and exit"),
         ]
@@ -121,6 +163,24 @@ class SafeEyes(Gtk.Application):
             action.connect("activate", create_cb_discard_args(callback))
             self.add_action(action)
 
+    @staticmethod
+    def _get_take_break_request(cli) -> tuple[bool, typing.Optional[BreakType]]:
+        short_requested = bool(cli.get("short-break"))
+        long_requested = bool(cli.get("long-break"))
+
+        if short_requested and long_requested:
+            raise ValueError("Cannot combine -b/--short-break with -l/--long-break")
+
+        break_type = None
+        if short_requested:
+            break_type = BreakType.SHORT_BREAK
+        elif long_requested:
+            break_type = BreakType.LONG_BREAK
+
+        take_break_requested = bool(cli.get("take-break")) or break_type is not None
+
+        return (take_break_requested, break_type)
+
     def do_handle_local_options(self, options):
         Gtk.Application.do_handle_local_options(self, options)
 
@@ -137,7 +197,7 @@ class SafeEyes(Gtk.Application):
         utility.cleanup_old_user_stylesheet()
 
         if options.contains("version"):
-            print(f"safeeyes {SAFE_EYES_VERSION}")
+            print(f"Safe Eyes {SAFE_EYES_VERSION}")
             return 0  # exit
 
         # needed for calling is_remote
@@ -174,11 +234,15 @@ class SafeEyes(Gtk.Application):
                 self.activate_action("show_settings", None)
                 return 0
 
-            if options.contains("take-break"):
-                self.activate_action("take_break", None)
-                return 0
+            if (
+                options.contains("take-break")
+                or options.contains("short-break")
+                or options.contains("long-break")
+            ):
+                return -1
 
             logging.info("Safe Eyes is already running")
+            self.activate()
             return 0  # TODO: return error code here?
 
         else:
@@ -201,6 +265,14 @@ class SafeEyes(Gtk.Application):
 
         cli = command_line.get_options_dict().end().unpack()
 
+        try:
+            (take_break_requested, requested_break_type) = self._get_take_break_request(
+                cli
+            )
+        except ValueError as error:
+            command_line.printerr_literal(f"{error}\n")
+            return 1
+
         if cli.get("status"):
             # this is only invoked remotely
             # this code runs in the primary instance, but will print to the output
@@ -216,8 +288,8 @@ class SafeEyes(Gtk.Application):
             self.show_about()
         elif cli.get("settings"):
             self.show_settings()
-        elif cli.get("take-break"):
-            self.take_break()
+        elif take_break_requested:
+            self.take_break(requested_break_type)
 
         return 0
 
@@ -225,6 +297,8 @@ class SafeEyes(Gtk.Application):
         Gtk.Application.do_startup(self)
 
         logging.info("Starting up Application")
+
+        self.config = Config.load()
 
         # Initialize the Safe Eyes Context
         if self.config.get("persist_state"):
@@ -274,10 +348,14 @@ class SafeEyes(Gtk.Application):
             self.context.state = State.START
             self.plugins_manager.start()  # Call the start method of all plugins
             self.safe_eyes_core.start()
-            self.handle_system_suspend()
+
+        # Plugins may finish starting later, after the tray service becomes available.
+        self.handle_system_suspend()
 
     def do_activate(self):
         logging.info("Application activated")
+
+        self.plugins_manager.activate()
 
         if self.plugins_manager.needs_retry():
             GLib.timeout_add_seconds(1, self._retry_errored_plugins)
@@ -323,7 +401,7 @@ class SafeEyes(Gtk.Application):
         if self._settings_dialog is None:
             logging.info("Show Settings dialog")
             self._settings_dialog = SettingsDialog(
-                self, self.config.clone(), self.save_settings
+                self, self.config, self.save_settings, self._on_settings_close
             )
 
         if activation_token is not None:
@@ -347,7 +425,7 @@ class SafeEyes(Gtk.Application):
         dialog.show()
 
     def disable_plugin(self, plugin_id):
-        """Temporarily disable plugin, and restart SafeEyes."""
+        """Temporarily disable plugin, and restart Safe Eyes."""
         config = self.config.clone()
 
         for plugin in config.get("plugins"):
@@ -402,8 +480,9 @@ class SafeEyes(Gtk.Application):
             # Resume from sleep
             if self.active and self.safe_eyes_core.has_breaks():
                 logging.info("Resume Safe Eyes after system wakeup")
-                self.plugins_manager.start()
+                # Recalculate break times before the tray publishes its enabled menu.
                 self.safe_eyes_core.start()
+                self.plugins_manager.start()
 
     def handle_suspend_signal(self, proxy, sender, signal, parameters):
         if signal != "PrepareForSleep":
@@ -440,16 +519,13 @@ class SafeEyes(Gtk.Application):
         self.safe_eyes_core.postpone()
         self.plugins_manager.stop_break()
 
-    def save_settings(self, config):
+    def _on_settings_close(self) -> None:
+        self._settings_dialog = None
+
+    def save_settings(self, config: Config) -> None:
         """Listen to Settings dialog Save action and write to the config
         file.
         """
-        self._settings_dialog = None
-
-        if self.config == config:
-            # Config is not modified
-            return
-
         logging.info("Saving settings to safeeyes.json")
         # Stop the Safe Eyes core
         if self.active:
@@ -462,7 +538,7 @@ class SafeEyes(Gtk.Application):
 
         self.restart(config)
 
-    def restart(self, config, set_active=False):
+    def restart(self, config: Config, set_active=False):
         logging.info("Initialize SafeEyesCore with modified settings")
 
         # Restart the core and initialize the components
@@ -471,7 +547,7 @@ class SafeEyes(Gtk.Application):
         self.break_screen.initialize(config)
 
         try:
-            self.plugins_manager.init(self.context, self.config)
+            self.plugins_manager.reload(self.context, self.config)
         except RequiredPluginException as e:
             self.show_required_plugin_dialog(e)
             return
