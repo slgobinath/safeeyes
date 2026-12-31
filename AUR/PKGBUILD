@@ -20,7 +20,7 @@ depends=("libnotify"
          "python-psutil"
          "python-xlib")
 makedepends=("git" "python-packaging" "python-pip")
-optdepends=("python-pywayland: for Smart Pause plugin in Wayland" "xprintidle: for Smart Pause plugin in X11" "ffmpeg: For playing the audible bell" "python-croniter: for Health Stats plugin" "snixembed: For tray icon support in LXDE/MATE/WMs")
+optdepends=("python-pywayland: for Smart Pause plugin in Wayland" "xprintidle: for Smart Pause plugin in X11" "ffmpeg: For playing the audible bell" "python-croniter: for Health Stats plugin" "pipewire: for detecting screen sharing in Wayland (Do Not Disturb plugin)" "snixembed: For tray icon support in LXDE/MATE/WMs")
 source=("git+$url.git#tag=v$pkgver")
 sha1sums=('SKIP')
 
