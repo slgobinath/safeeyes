@@ -453,8 +453,12 @@ msgid "Show a tray icon in the notification area"
 msgstr "Показувати піктограму в області сповіщень"
 
 #: plugins/trayicon
-msgid "Show next break time in tray icon"
-msgstr "Показувати час наступної перерви на піктограмі в області сповіщень"
+msgid "Show next break time in tray icon tooltip"
+msgstr ""
+
+#: plugins/trayicon
+msgid "Show only long break time in tray icon tooltip"
+msgstr ""
 
 #: plugins/trayicon
 msgid "Allow disabling Safe Eyes"
@@ -665,6 +669,12 @@ msgstr ""
 
 msgid "Cancel"
 msgstr ""
+
+msgid "Managed automatically for this desktop env."
+msgstr ""
+
+#~ msgid "Show next break time in tray icon"
+#~ msgstr "Показувати час наступної перерви на піктограмі в області сповіщень"
 
 # Settings dialog
 #~ msgid "Keyboard shortcuts disabled period (in seconds)"

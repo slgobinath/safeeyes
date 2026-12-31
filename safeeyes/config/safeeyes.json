@@ -105,7 +105,7 @@
         {
             "id": "trayicon",
             "enabled": true,
-            "version": "0.0.3",
+            "version": "0.0.4",
             "settings": {
                 "show_time_in_tray": false,
                 "show_long_time_in_tray": false,

@@ -2,7 +2,7 @@
     "meta": {
         "name": "Tray Icon",
         "description": "Show a tray icon in the notification area",
-        "version": "0.0.3"
+        "version": "0.0.4"
     },
     "dependencies": {
         "python_modules": [],
@@ -11,17 +11,18 @@
         "desktop_environments": [],
         "resources": []
     },
+    "mandatory_environments": ["phosh", "plasma-mobile", "sxmo"],
     "required_plugin": true,
     "settings": [
         {
             "id": "show_time_in_tray",
-            "label": "Show next break time in tray icon",
+            "label": "Show next break time in tray icon tooltip",
             "type": "BOOL",
             "default": false
         },
         {
             "id": "show_long_time_in_tray",
-            "label": "Show only long breaks for tray icon time",
+            "label": "Show only long break time in tray icon tooltip",
             "type": "BOOL",
             "default": false
         },

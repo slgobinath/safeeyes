@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "POT-Creation-Date: \n"
-"PO-Revision-Date: 2026-11-14 08:35+0000\n"
+"PO-Revision-Date: 2026-12-31 01:49+0000\n"
 "Last-Translator: 麋麓 BigELK176 <BigELK176@gmail.com>\n"
 "Language-Team: Chinese (Traditional Han script) <https://hosted.weblate.org/"
 "projects/safe-eyes/translations/zh_Hant/>\n"
@@ -15,7 +15,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.12.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 # Short break
 msgid "Gently close your eyes"
@@ -449,8 +449,12 @@ msgid "Show a tray icon in the notification area"
 msgstr "在通知區域顯示系統匣圖示"
 
 #: plugins/trayicon
-msgid "Show next break time in tray icon"
-msgstr "在系統匣圖示中顯示下次休息時間"
+msgid "Show next break time in tray icon tooltip"
+msgstr "顯示下一次休息時間於系統匣圖示工具提示"
+
+#: plugins/trayicon
+msgid "Show only long break time in tray icon tooltip"
+msgstr "顯示僅長時間休息時間於系統匣圖示工具提示"
 
 #: plugins/trayicon
 msgid "Allow disabling Safe Eyes"
@@ -657,6 +661,12 @@ msgstr "套用"
 
 msgid "Cancel"
 msgstr "取消"
+
+msgid "Managed automatically for this desktop env."
+msgstr "自動地管理用於此桌面環境。"
+
+#~ msgid "Show next break time in tray icon"
+#~ msgstr "在系統匣圖示中顯示下次休息時間"
 
 # Settings dialog
 #~ msgid "Keyboard shortcuts disabled period (in seconds)"

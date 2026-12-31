@@ -50,7 +50,7 @@ SNI_NODE_INFO = Gio.DBusNodeInfo.new_for_xml(
         <property name="IconThemePath" type="s" access="read"/>
         <property name="Status" type="s" access="read"/>
         <signal name="NewIcon"/>
-        <signal name="NewTooltip"/>
+        <signal name="NewToolTip"/>
 
         <method name="ProvideXdgActivationToken">
             <arg name="token" type="s" direction="in"/>
@@ -459,7 +459,7 @@ class StatusNotifierItemService(DBusService):
     def set_tooltip(self, title, description):
         self.ToolTip = ("", [], title, description)
 
-        self.emit_signal("NewTooltip")
+        self.emit_signal("NewToolTip")
 
     def set_xayatanalabel(self, label):
         self.XAyatanaLabel = label
@@ -486,10 +486,12 @@ class TrayIcon:
 
     _resume_timeout_id: typing.Optional[int] = None
 
-    _session_bus: Gio.DBusConnection
+    _session_bus: typing.Optional[Gio.DBusConnection] = None
 
     def __init__(self, context: Context, plugin_config):
         self.context = context
+        # Mobile shells have no system tray, show a resident notification instead
+        self.uses_notification = context.desktop in utility.MOBILE_ENVIRONMENTS
         self.on_show_settings = context.api.show_settings
         self.on_show_about = context.api.show_about
         self.quit = context.api.quit
@@ -505,6 +507,20 @@ class TrayIcon:
         self.allow_disabling = plugin_config["allow_disabling"]
         self.menu_locked = False
 
+        self.sni_service = self._create_service()
+
+        self.update_tooltip()
+
+    def _create_service(self):
+        """Create the service that shows the menu to the user."""
+        if self.uses_notification:
+            # Imported here, since the tray icon itself does not need libnotify
+            from safeeyes.plugins.trayicon.resident_notification import (
+                NotificationService,
+            )
+
+            return NotificationService(self.context, self.get_items())
+
         # This is using a separate dbus connection on purpose
         # StatusNotifierWatcher does not have an unregister method - the spec instead
         # says that the watcher should detect the item "going away from the bus"
@@ -516,14 +532,14 @@ class TrayIcon:
             | Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION,
         )
 
-        self.sni_service = StatusNotifierItemService(
+        sni_service = StatusNotifierItemService(
             self._session_bus,
             menu_items=self.get_items(),
             on_secondary_activate=self.on_secondary_activate,
         )
-        self.sni_service.register()
+        sni_service.register()
 
-        self.update_tooltip()
+        return sni_service
 
     def initialize(self, plugin_config):
         """Initialize the tray icon by setting the config."""
@@ -535,7 +551,8 @@ class TrayIcon:
 
     def unregister(self) -> None:
         self.sni_service.unregister()
-        self._session_bus.close_sync()
+        if self._session_bus is not None:
+            self._session_bus.close_sync()
 
     def get_items(self):
         breaks_found = self.has_breaks()
@@ -749,8 +766,9 @@ class TrayIcon:
         """
         logging.info("Update next break information")
         self.date_time = dateTime
-        self.update_menu()
-        self.update_tooltip()
+        if self.active:
+            self.update_menu()
+            self.update_tooltip()
 
     def get_next_break_time(self):
         if not (self.has_breaks() and self.active and self.date_time):
@@ -848,6 +866,7 @@ class TrayIcon:
 
             self.sni_service.set_icon("io.github.slgobinath.SafeEyes-enabled")
             self.update_menu()
+            self.update_tooltip()
 
     def __resume(self):
         """Reenable Safe Eyes after the given timeout."""
@@ -930,12 +949,24 @@ def on_stop_break():
 
 def on_start():
     """Enable the tray icon."""
+    tray_icon.wakeup_time = None
     tray_icon.enable_ui()
 
 
 def on_stop():
     """Disable the tray icon."""
     tray_icon.disable_ui()
+
+
+def on_activate():
+    """Show the notification again when Safe Eyes is launched again."""
+    if tray_icon.uses_notification:
+        tray_icon.sni_service.refresh()
+
+
+def on_exit():
+    """Remove the tray icon or the notification."""
+    disable()
 
 
 def disable() -> None:

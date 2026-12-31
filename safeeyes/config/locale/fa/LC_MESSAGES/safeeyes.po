@@ -450,8 +450,12 @@ msgid "Show a tray icon in the notification area"
 msgstr "نمایش نقشک سینی در ناحیهٔ آگاهی"
 
 #: plugins/trayicon
-msgid "Show next break time in tray icon"
-msgstr "نمایش زمان استراحت بعدی در نقشک سینی"
+msgid "Show next break time in tray icon tooltip"
+msgstr ""
+
+#: plugins/trayicon
+msgid "Show only long break time in tray icon tooltip"
+msgstr ""
 
 #: plugins/trayicon
 msgid "Allow disabling Safe Eyes"
@@ -661,6 +665,12 @@ msgstr "اِعمال"
 
 msgid "Cancel"
 msgstr "لغو"
+
+msgid "Managed automatically for this desktop env."
+msgstr ""
+
+#~ msgid "Show next break time in tray icon"
+#~ msgstr "نمایش زمان استراحت بعدی در نقشک سینی"
 
 # Commandline arg description
 #~ msgid "print the status of running safeeyes instance and exit"

@@ -76,6 +76,7 @@ SYSTEM_SETTINGS_DESKTOP_FILE = os.path.join(
 )
 SYSTEM_ICONS = os.path.join(BIN_DIRECTORY, "platform/icons")
 DESKTOP_ENVIRONMENT = None
+MOBILE_ENVIRONMENTS = ("phosh", "plasma-mobile", "sxmo")
 IS_WAYLAND = False
 
 
@@ -272,10 +273,35 @@ def load_plugins_config(safeeyes_config):
             config["error"] = False
         config["id"] = plugin["id"]
         config["icon"] = icon
-        config["enabled"] = plugin["enabled"]
+        config["mandatory"] = is_plugin_mandatory(config)
+        config["enabled"] = plugin["enabled"] or config["mandatory"]
 
         configs.append(config)
     return configs
+
+
+def is_plugin_mandatory(plugin_config: dict) -> bool:
+    """Check if the plugin cannot be disabled in the current desktop environment."""
+    return desktop_environment() in plugin_config.get("mandatory_environments", [])
+
+
+def mobile_environment() -> typing.Optional[str]:
+    """Detect mobile shells, which may also identify as their desktop variant."""
+    names = " ".join(
+        os.environ.get(variable, "")
+        for variable in (
+            "DESKTOP_SESSION",
+            "XDG_CURRENT_DESKTOP",
+            "XDG_SESSION_DESKTOP",
+            "GDMSESSION",
+        )
+    ).lower()
+    for environment in MOBILE_ENVIRONMENTS:
+        if environment in names:
+            return environment
+    if any(key.startswith("SXMO_") for key in os.environ):
+        return "sxmo"
+    return None
 
 
 def desktop_environment():
@@ -327,6 +353,7 @@ def desktop_environment():
     elif current_desktop is not None:
         if current_desktop.startswith("sway"):
             env = "sway"
+    env = mobile_environment() or env
     DESKTOP_ENVIRONMENT = env
     return env
 
@@ -643,8 +670,8 @@ def merge_plugins(config):
     else:
         user_plugins = []
 
-    # Create a list of existing plugins
-    for plugin in config["plugins"]:
+    # Update the existing plugins, and remove those which are no longer available
+    for plugin in list(config["plugins"]):
         plugin_id = plugin["id"]
         if plugin_id in system_plugins:
             plugin_config = __open_plugin_config(SYSTEM_PLUGINS_DIR, plugin_id)

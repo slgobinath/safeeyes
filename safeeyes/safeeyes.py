@@ -242,6 +242,7 @@ class SafeEyes(Gtk.Application):
                 return -1
 
             logging.info("Safe Eyes is already running")
+            self.activate()
             return 0  # TODO: return error code here?
 
         else:
@@ -347,10 +348,14 @@ class SafeEyes(Gtk.Application):
             self.context.state = State.START
             self.plugins_manager.start()  # Call the start method of all plugins
             self.safe_eyes_core.start()
-            self.handle_system_suspend()
+
+        # Plugins may finish starting later, after the tray service becomes available.
+        self.handle_system_suspend()
 
     def do_activate(self):
         logging.info("Application activated")
+
+        self.plugins_manager.activate()
 
         if self.plugins_manager.needs_retry():
             GLib.timeout_add_seconds(1, self._retry_errored_plugins)
@@ -475,8 +480,9 @@ class SafeEyes(Gtk.Application):
             # Resume from sleep
             if self.active and self.safe_eyes_core.has_breaks():
                 logging.info("Resume Safe Eyes after system wakeup")
-                self.plugins_manager.start()
+                # Recalculate break times before the tray publishes its enabled menu.
                 self.safe_eyes_core.start()
+                self.plugins_manager.start()
 
     def handle_suspend_signal(self, proxy, sender, signal, parameters):
         if signal != "PrepareForSleep":

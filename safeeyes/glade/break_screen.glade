@@ -56,6 +56,8 @@
                       <object class="GtkLabel" id="lbl_message">
                         <property name="label">Hello World</property>
                         <property name="justify">center</property>
+                        <property name="wrap">1</property>
+                        <property name="wrap-mode">word-char</property>
                         <style>
                           <class name="lbl_message"/>
                         </style>

@@ -55,6 +55,12 @@
     <url type="vcs-browser">https://github.com/slgobinath/safeeyes</url>
 
     <releases>
+        <release version="3.7.9" date="2026-12-31">
+            <url>https://github.com/slgobinath/safeeyes/releases/tag/v3.7.9</url>
+            <description>
+                <p>Mobile friendly version that works in Phosh, Plasma Mobile and sxmo</p>
+            </description>
+        </release>
         <release version="3.7.1" date="2026-12-24">
             <url>https://github.com/slgobinath/safeeyes/releases/tag/v3.7.1</url>
             <description>
@@ -145,6 +151,15 @@
         <release version="2.1.5" date="2023-01-06" />
         <release version="2.1.4" date="2022-11-20" />
     </releases>
+
+    <requires>
+        <display_length compare="ge">360</display_length>
+    </requires>
+    <supports>
+        <control>pointing</control>
+        <control>keyboard</control>
+        <control>touch</control>
+    </supports>
 
     <content_rating type="oars-1.1" />
 

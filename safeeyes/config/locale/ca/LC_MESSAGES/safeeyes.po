@@ -455,8 +455,12 @@ msgid "Show a tray icon in the notification area"
 msgstr "Mostra una icona de safata a la zona de notificacions"
 
 #: plugins/trayicon
-msgid "Show next break time in tray icon"
-msgstr "Mostra l'hora de la següent pausa a la icona de safata"
+msgid "Show next break time in tray icon tooltip"
+msgstr ""
+
+#: plugins/trayicon
+msgid "Show only long break time in tray icon tooltip"
+msgstr ""
 
 #: plugins/trayicon
 msgid "Allow disabling Safe Eyes"
@@ -668,6 +672,12 @@ msgstr ""
 
 msgid "Cancel"
 msgstr ""
+
+msgid "Managed automatically for this desktop env."
+msgstr ""
+
+#~ msgid "Show next break time in tray icon"
+#~ msgstr "Mostra l'hora de la següent pausa a la icona de safata"
 
 # Commandline arg description
 #~ msgid "print the status of running safeeyes instance and exit"

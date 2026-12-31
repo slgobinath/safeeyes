@@ -454,8 +454,12 @@ msgid "Show a tray icon in the notification area"
 msgstr "Visa en aktivitetsfältsikon i meddelandefältet"
 
 #: plugins/trayicon
-msgid "Show next break time in tray icon"
-msgstr "Visa nästa paustid i aktivitetsikonen"
+msgid "Show next break time in tray icon tooltip"
+msgstr ""
+
+#: plugins/trayicon
+msgid "Show only long break time in tray icon tooltip"
+msgstr ""
 
 #: plugins/trayicon
 msgid "Allow disabling Safe Eyes"
@@ -562,7 +566,8 @@ msgstr "Hur många överhopp eller uppskjutningar som tillåts i följd"
 
 # plugin/limitconsecutiveskipping
 msgid "Limit how many breaks can be skipped or postponed in a row"
-msgstr "Begränsa hur många pauser som kan hoppas över eller skjutas upp i följd"
+msgstr ""
+"Begränsa hur många pauser som kan hoppas över eller skjutas upp i följd"
 
 # plugin/limitconsecutiveskipping
 #, python-format
@@ -669,6 +674,12 @@ msgstr "Tillämpa"
 
 msgid "Cancel"
 msgstr "Avbryt"
+
+msgid "Managed automatically for this desktop env."
+msgstr ""
+
+#~ msgid "Show next break time in tray icon"
+#~ msgstr "Visa nästa paustid i aktivitetsikonen"
 
 # Settings dialog
 #~ msgid "Keyboard shortcuts disabled period (in seconds)"

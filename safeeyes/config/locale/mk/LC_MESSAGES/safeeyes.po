@@ -449,7 +449,11 @@ msgid "Show a tray icon in the notification area"
 msgstr ""
 
 #: plugins/trayicon
-msgid "Show next break time in tray icon"
+msgid "Show next break time in tray icon tooltip"
+msgstr ""
+
+#: plugins/trayicon
+msgid "Show only long break time in tray icon tooltip"
 msgstr ""
 
 #: plugins/trayicon
@@ -657,4 +661,7 @@ msgid "Apply"
 msgstr ""
 
 msgid "Cancel"
+msgstr ""
+
+msgid "Managed automatically for this desktop env."
 msgstr ""

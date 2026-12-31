@@ -370,8 +370,12 @@ msgid "Show a tray icon in the notification area"
 msgstr "Rādīt ikonu paziņojumu joslā"
 
 #: plugins/trayicon
-msgid "Show next break time in tray icon"
-msgstr "Rādīt nākamā pārtraukuma laiku ikonu joslā"
+msgid "Show next break time in tray icon tooltip"
+msgstr ""
+
+#: plugins/trayicon
+msgid "Show only long break time in tray icon tooltip"
+msgstr ""
 
 #: plugins/trayicon
 msgid "Allow disabling Safe Eyes"
@@ -579,6 +583,12 @@ msgstr ""
 
 msgid "Cancel"
 msgstr ""
+
+msgid "Managed automatically for this desktop env."
+msgstr ""
+
+#~ msgid "Show next break time in tray icon"
+#~ msgstr "Rādīt nākamā pārtraukuma laiku ikonu joslā"
 
 #~ msgid "print the status of running safeeyes instance and exit"
 #~ msgstr "drukāt darbojošās Safe Eyes instances statusu un iziet"

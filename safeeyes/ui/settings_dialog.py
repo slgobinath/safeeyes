@@ -28,7 +28,7 @@ from safeeyes.model import PluginDependency
 from safeeyes.translations import translate as _
 
 gi.require_version("Gtk", "4.0")
-from gi.repository import Gtk, Gio
+from gi.repository import Gdk, Gtk, Gio
 from gi.repository import GdkPixbuf
 
 
@@ -65,6 +65,9 @@ class SettingsDialog(Gtk.ApplicationWindow):
     box_long_breaks: Gtk.Box = Gtk.Template.Child()
     box_plugins: Gtk.Box = Gtk.Template.Child()
     popover: Gtk.MenuButton = Gtk.Template.Child()
+    stack: Gtk.Stack = Gtk.Template.Child()
+    stack_switcher: Gtk.StackSwitcher = Gtk.Template.Child()
+    dropdown_pages: Gtk.DropDown = Gtk.Template.Child()
 
     spin_short_break_duration: Gtk.SpinButton = Gtk.Template.Child()
     spin_long_break_duration: Gtk.SpinButton = Gtk.Template.Child()
@@ -107,8 +110,51 @@ class SettingsDialog(Gtk.ApplicationWindow):
         self.plugin_items = {}
         self.plugin_map = {}
 
+        self.dropdown_pages.set_expression(
+            Gtk.PropertyExpression.new(Gtk.StackPage, None, "title")
+        )
+        # The type stubs leave out that the pages are a list model too.
+        self.dropdown_pages.set_model(
+            typing.cast(Gio.ListModel, self.stack.get_pages())
+        )
+        # GTK overwrites the default size once the window is shown.
+        self.page_buttons_width, _height = self.get_default_size()
+        self.connect("realize", self.__on_realize)
+
         # Set the current values of input fields
         self.__initialize(config)
+
+    def __on_realize(self, _widget: Gtk.Widget) -> None:
+        surface = self.get_surface()
+        if surface is None:
+            return
+        display = surface.get_display()
+        # Wayland only knows the monitor once the window is on screen, so start
+        # with the first one and correct it in enter-monitor.
+        monitor = display.get_monitor_at_surface(
+            surface
+        ) or display.get_monitors().get_item(0)
+        if isinstance(monitor, Gdk.Monitor):
+            self.__update_page_switcher(monitor)
+        surface.connect(
+            "enter-monitor",
+            lambda _surface, monitor: self.__update_page_switcher(monitor),
+        )
+
+    def __update_page_switcher(self, monitor: Gdk.Monitor) -> None:
+        """Use a dropdown when the monitor is too narrow for the page buttons."""
+        narrow = monitor.get_geometry().width < self.page_buttons_width
+        if narrow:
+            selected = self.stack.get_pages().get_selection()
+            self.dropdown_pages.set_selected(selected.get_minimum())
+        self.stack_switcher.set_visible(not narrow)
+        self.dropdown_pages.set_visible(narrow)
+
+    @Gtk.Template.Callback()
+    def on_page_selected(self, dropdown: Gtk.DropDown, _param) -> None:
+        page = dropdown.get_selected_item()
+        if isinstance(page, Gtk.StackPage):
+            self.stack.set_visible_child(page.get_child())
 
     def __initialize(self, config: Config) -> None:
         self.initializing = True
@@ -637,6 +683,7 @@ class PluginItem(Gtk.Box):
         self.on_properties = on_properties
         self.on_plugin_enabled_changed = on_plugin_enabled_changed
         self.plugin_config = plugin_config
+        self.mandatory = plugin_config.get("mandatory", False)
 
         self.lbl_plugin_name.set_label(_(plugin_config["meta"]["name"]))
         self.switch_enable.set_active(plugin_config["enabled"])
@@ -657,20 +704,26 @@ class PluginItem(Gtk.Box):
             if plugin_config["enabled"]:
                 self.btn_disable_errored.set_visible(True)
         else:
-            self.lbl_plugin_description.set_label(
-                _(plugin_config["meta"]["description"])
-            )
+            description = _(plugin_config["meta"]["description"])
+            if self.mandatory:
+                description += " " + _("Managed automatically for this desktop env.")
+            self.lbl_plugin_description.set_label(description)
             if plugin_config["settings"]:
                 self.btn_properties.set_sensitive(True)
             else:
                 self.btn_properties.set_sensitive(False)
+            if self.mandatory:
+                self.switch_enable.set_sensitive(False)
 
         if plugin_config["icon"]:
             self.img_plugin_icon.set_from_file(plugin_config["icon"])
 
     @Gtk.Template.Callback()
     def on_switch_enable_activated(self, switch, _pspec) -> None:
-        self.on_plugin_enabled_changed(self.switch_enable.get_active())
+        # The switch of a mandatory plugin is always on, which must not overwrite
+        # the user's saved choice.
+        if not self.mandatory:
+            self.on_plugin_enabled_changed(self.switch_enable.get_active())
 
     @Gtk.Template.Callback()
     def on_disable_errored(self, button) -> None:
