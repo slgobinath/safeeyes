@@ -574,9 +574,18 @@ class SettingsDialog(Gtk.ApplicationWindow):
         messagedialog = Gtk.AlertDialog()
         messagedialog.set_modal(True)
         messagedialog.set_message(_("Could not change autostart"))
-        messagedialog.set_detail(
-            _("Your desktop environment denied the request or does not support it.")
-        )
+        if utility.mobile_environment() == "phosh":
+            # Phosh turns the Background portal off
+            messagedialog.set_detail(
+                _(
+                    "Phosh does not support this. You can add or remove Safe Eyes in"
+                    " GNOME Tweaks, under Startup Applications."
+                )
+            )
+        else:
+            messagedialog.set_detail(
+                _("Your desktop environment denied the request or does not support it.")
+            )
         messagedialog.show(self)
 
     @Gtk.Template.Callback()
