@@ -1,6 +1,7 @@
 import os
 
 import pytest
+from gi.repository import Gio, GLib
 
 from safeeyes import utility
 from safeeyes.configuration import Config
@@ -56,3 +57,37 @@ def test_obsolete_link_is_replaced(autostart_dir, force):
 
     Config._create_startup_entry(force=force)
     assert os.listdir(autostart_dir) == [ENTRY]
+
+
+def test_missing_portal_does_not_raise(monkeypatch):
+    def bus_get_sync(*args):
+        raise GLib.Error("no portal")
+
+    monkeypatch.setattr(utility, "is_flatpak", lambda: True)
+    monkeypatch.setattr(Gio, "bus_get_sync", bus_get_sync)
+
+    # Used on the first start, without a callback
+    Config._enable_autostart_initial()
+
+    failures = []
+    Config.request_autostart(on_failure=lambda: failures.append("request"))
+    Config.disable_autostart(on_failure=lambda: failures.append("disable"))
+    assert failures == ["request", "disable"]
+
+
+@pytest.mark.parametrize(
+    "requested, response, fails",
+    [
+        (True, (0, {"background": True, "autostart": True}), False),
+        (False, (0, {"background": True, "autostart": False}), False),
+        (True, (0, {"background": True, "autostart": False}), True),
+        (True, (1, {"background": False, "autostart": False}), True),
+        (False, (2, {}), True),
+    ],
+)
+def test_portal_response(requested, response, fails):
+    failures = []
+    Config._Config__receive_autostart(
+        *response, requested, lambda: failures.append(True)
+    )
+    assert bool(failures) == fails

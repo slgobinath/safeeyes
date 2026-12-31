@@ -560,11 +560,24 @@ class SettingsDialog(Gtk.ApplicationWindow):
 
     @Gtk.Template.Callback()
     def on_request_autostart_clicked(self, button: Gtk.Button) -> None:
-        self.config.request_autostart()
+        self.config.request_autostart(on_failure=self.__show_autostart_error)
 
     @Gtk.Template.Callback()
     def on_disable_autostart_clicked(self, button: Gtk.Button) -> None:
-        self.config.disable_autostart()
+        self.config.disable_autostart(on_failure=self.__show_autostart_error)
+
+    def __show_autostart_error(self) -> None:
+        # The answer may arrive after the settings were closed
+        if not self.get_visible():
+            return
+
+        messagedialog = Gtk.AlertDialog()
+        messagedialog.set_modal(True)
+        messagedialog.set_message(_("Could not change autostart"))
+        messagedialog.set_detail(
+            _("Your desktop environment denied the request or does not support it.")
+        )
+        messagedialog.show(self)
 
     @Gtk.Template.Callback()
     def on_ok_clicked(self, *args) -> None:

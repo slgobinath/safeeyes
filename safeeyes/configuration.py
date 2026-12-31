@@ -92,11 +92,11 @@ class Config:
 
         # if _create_startup_entry finds a broken autostart symlink, it will repair
         # it
-        # This intentionally only calls the non-flatpak method. In flatpak, there is no
-        # way to know if the startup entry was deleted - so it would effectively request
-        # it every time.
+        # This is intentionally not done in flatpak. There is no way to know if the
+        # startup entry was deleted - so it would effectively request it every time.
         # There should also be no broken symlink issues on flatpak.
-        cls._create_startup_entry(force=False)
+        if not utility.is_flatpak():
+            cls._create_startup_entry(force=False)
 
         return cfg
 
@@ -180,19 +180,30 @@ class Config:
         os.chmod(utility.CONFIG_FILE_PATH, 0o600)
 
     @classmethod
-    def request_autostart(cls) -> None:
-        """User requested autostart be enabled."""
+    def request_autostart(
+        cls, on_failure: typing.Optional[typing.Callable[[], None]] = None
+    ) -> None:
+        """User requested autostart be enabled.
+
+        on_failure is called if the desktop denies or does not support the request.
+        """
         logging.debug("autostart requested")
         if utility.is_flatpak():
-            cls._request_autostart_portal(autostart=True)
+            cls._request_autostart_portal(autostart=True, on_failure=on_failure)
         else:
             cls._create_startup_entry(force=True)
 
     @classmethod
-    def disable_autostart(cls) -> None:
-        """User requested autostart be disabled."""
+    def disable_autostart(
+        cls, on_failure: typing.Optional[typing.Callable[[], None]] = None
+    ) -> None:
+        """User requested autostart be disabled.
+
+        on_failure is called if the desktop denies or does not support the request.
+        """
+        logging.debug("disabling autostart requested")
         if utility.is_flatpak():
-            cls._request_autostart_portal(autostart=False)
+            cls._request_autostart_portal(autostart=False, on_failure=on_failure)
         else:
             cls._remove_startup_entry()
 
@@ -205,8 +216,27 @@ class Config:
             cls._create_startup_entry(force=True)
 
     @classmethod
-    def _request_autostart_portal(cls, autostart: bool) -> None:
+    def _request_autostart_portal(
+        cls,
+        autostart: bool,
+        on_failure: typing.Optional[typing.Callable[[], None]] = None,
+    ) -> None:
         """Request autostart for flatpak app."""
+        try:
+            cls.__send_autostart_request(autostart, on_failure)
+        except GLib.Error as e:
+            # Not every desktop provides the Background portal. This also runs during
+            # startup, so it must not prevent Safe Eyes from starting.
+            logging.error(f"Failed to request autostart from the portal: {e.message}")
+            if on_failure is not None:
+                on_failure()
+
+    @classmethod
+    def __send_autostart_request(
+        cls,
+        autostart: bool,
+        on_failure: typing.Optional[typing.Callable[[], None]],
+    ) -> None:
         bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
 
         portal_proxy = Gio.DBusProxy.new_sync(
@@ -218,6 +248,37 @@ class Config:
             interface_name="org.freedesktop.portal.Background",
             cancellable=None,
         )
+
+        subscriptions: list[int] = []
+
+        def on_response(
+            conn: Gio.DBusConnection,
+            _sender: typing.Optional[str],
+            _object_path: str,
+            _interface_name: str,
+            _member: str,
+            response: GLib.Variant,
+        ) -> None:
+            # There is only one response per request
+            for subscription in subscriptions:
+                conn.signal_unsubscribe(subscription)
+            subscriptions.clear()
+
+            code, results = response.unpack()
+            cls.__receive_autostart(code, results, autostart, on_failure)
+
+        def subscribe(handle: str) -> None:
+            subscriptions.append(
+                bus.signal_subscribe(
+                    "org.freedesktop.portal.Desktop",
+                    "org.freedesktop.portal.Request",
+                    "Response",
+                    handle,
+                    None,
+                    Gio.DBusSignalFlags.NONE,
+                    on_response,
+                )
+            )
 
         token = 0 + randint(10000000, 90000000)
         if bus.props.unique_name is None:
@@ -236,16 +297,7 @@ class Config:
                 f"/org/freedesktop/portal/desktop/request/{sender}/{token}"
             )
 
-            bus.signal_subscribe(
-                sender="org.freedesktop.portal.Desktop",
-                interface_name="org.freedesktop.portal.Request",
-                member="Response",
-                object_path=expected_handle,
-                arg0=None,
-                flags=Gio.DBusSignalFlags.NONE,
-                callback=cls.__receive_autostart,
-                user_data={"autostart": autostart},
-            )
+            subscribe(expected_handle)
 
         options = {
             "handle_token": GLib.Variant("s", f"{token}"),
@@ -270,36 +322,37 @@ class Config:
             logging.debug(
                 f"expected handle {expected_handle}, got {request_handle}, falling back"
             )
-            bus.signal_subscribe(
-                sender="org.freedesktop.portal.Desktop",
-                interface_name="org.freedesktop.portal.Request",
-                member="Response",
-                object_path=request_handle,
-                arg0=None,
-                flags=Gio.DBusSignalFlags.NONE,
-                callback=cls.__receive_autostart,
-                user_data={"autostart": autostart},
-            )
+            subscribe(request_handle)
 
     @classmethod
     def __receive_autostart(
-        cls, conn, addr, object_path, interface_name, member, response, user_data
+        cls,
+        code: int,
+        results: dict[str, typing.Any],
+        autostart: bool,
+        on_failure: typing.Optional[typing.Callable[[], None]],
     ) -> None:
         """
         This method may or may not be called on older platforms due to the race
         condition above.
-        If it does get called, and the request is denied, at least do some logging.
+        If it does get called, and the request is denied, log it and tell the caller.
         """
-        if response[0] != 0:
-            logging.error("Autostart request was cancelled")
-        else:
-            results = response[1]
+        failed = False
 
+        if code != 0:
+            logging.error("Autostart request was cancelled")
+            failed = True
+        else:
             if not results["background"]:
                 logging.error("Running in the background was denied")
+                failed = True
 
-            if results["autostart"] != user_data["autostart"]:
+            if results["autostart"] != autostart:
                 logging.error("Autostart was denied")
+                failed = True
+
+        if failed and on_failure is not None:
+            on_failure()
 
     @classmethod
     def _startup_entry_path(cls) -> str:

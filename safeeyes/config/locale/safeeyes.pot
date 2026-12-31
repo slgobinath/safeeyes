@@ -659,3 +659,9 @@ msgstr ""
 
 msgid "Disable autostart"
 msgstr ""
+
+msgid "Could not change autostart"
+msgstr ""
+
+msgid "Your desktop environment denied the request or does not support it."
+msgstr ""
