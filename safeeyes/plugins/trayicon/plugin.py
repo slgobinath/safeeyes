@@ -857,6 +857,7 @@ class TrayIcon:
 
             self.sni_service.set_icon("io.github.slgobinath.SafeEyes-disabled")
             self.update_menu()
+            self.update_tooltip()
 
     def enable_ui(self):
         """Change the UI to enabled state."""
