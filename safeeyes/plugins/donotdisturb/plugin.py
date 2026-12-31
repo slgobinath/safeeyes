@@ -52,6 +52,9 @@ def is_active_window_skipped_wayland(pre_break):
                 "Could not find wlrctl needed to detect fullscreen under wayland"
             )
             return False
+    except FileNotFoundError:
+        # The plugin also loads without wlrctl, to detect screen sharing
+        logging.info("Could not find wlrctl needed to detect fullscreen under wayland")
     except subprocess.CalledProcessError:
         logging.warning("Error in finding full-screen application")
     return False

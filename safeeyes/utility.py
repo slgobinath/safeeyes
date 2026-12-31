@@ -242,6 +242,23 @@ def check_plugin_dependencies(plugin_id, plugin_config, plugin_settings, plugin_
     return None
 
 
+def get_optional_dependencies_hint(
+    plugin_id, plugin_config, plugin_settings, plugin_path
+):
+    """Get a hint about missing tools without which the plugin still works.
+
+    Like for check_plugin_dependencies, this is a str or a PluginDependency.
+    """
+    if os.path.isfile(os.path.join(plugin_path, "dependency_checker.py")):
+        dependency_checker = importlib.import_module(plugin_id + ".dependency_checker")
+        if hasattr(dependency_checker, "optional_dependencies_hint"):
+            return dependency_checker.optional_dependencies_hint(
+                plugin_config, plugin_settings
+            )
+
+    return None
+
+
 def load_plugins_config(safeeyes_config):
     """Load all the plugins from the given directory."""
     configs = []
@@ -272,6 +289,11 @@ def load_plugins_config(safeeyes_config):
             icon = get_resource_path("ic_warning.png")
         else:
             config["error"] = False
+            config["meta"]["optional_dependencies_hint"] = (
+                get_optional_dependencies_hint(
+                    plugin["id"], config, plugin.get("settings", {}), plugin_path
+                )
+            )
         config["id"] = plugin["id"]
         config["icon"] = icon
         config["mandatory"] = is_plugin_mandatory(config)

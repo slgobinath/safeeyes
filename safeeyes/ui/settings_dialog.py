@@ -720,13 +720,7 @@ class PluginItem(Gtk.Box):
 
         if plugin_config["error"]:
             message = plugin_config["meta"]["dependency_description"]
-            if isinstance(message, PluginDependency):
-                self.lbl_plugin_description.set_label(_(message.message))
-                if message.link is not None:
-                    self.btn_plugin_extra_link.set_uri(message.link)
-                self.btn_plugin_extra_link.set_visible(True)
-            else:
-                self.lbl_plugin_description.set_label(_(message))
+            self.lbl_plugin_description.set_label(self._show_dependency(message))
             self.lbl_plugin_name.set_sensitive(False)
             self.lbl_plugin_description.set_sensitive(False)
             self.switch_enable.set_sensitive(False)
@@ -737,6 +731,9 @@ class PluginItem(Gtk.Box):
             description = _(plugin_config["meta"]["description"])
             if self.mandatory:
                 description += " " + _("Managed automatically for this desktop env.")
+            hint = plugin_config["meta"].get("optional_dependencies_hint")
+            if hint:
+                description += "\n" + self._show_dependency(hint)
             self.lbl_plugin_description.set_label(description)
             if plugin_config["settings"]:
                 self.btn_properties.set_sensitive(True)
@@ -747,6 +744,15 @@ class PluginItem(Gtk.Box):
 
         if plugin_config["icon"]:
             self.img_plugin_icon.set_from_file(plugin_config["icon"])
+
+    def _show_dependency(self, dependency: typing.Union[str, PluginDependency]) -> str:
+        """Show the link of the dependency, if any, and return its message."""
+        if isinstance(dependency, PluginDependency):
+            if dependency.link is not None:
+                self.btn_plugin_extra_link.set_uri(dependency.link)
+                self.btn_plugin_extra_link.set_visible(True)
+            return _(dependency.message)
+        return _(dependency)
 
     @Gtk.Template.Callback()
     def on_switch_enable_activated(self, switch, _pspec) -> None:

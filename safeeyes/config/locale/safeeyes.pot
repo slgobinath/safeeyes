@@ -358,6 +358,16 @@ msgstr ""
 msgid "Do not disturb while sharing the screen (Wayland only, requires PipeWire)"
 msgstr ""
 
+# plugin/donotdisturb
+#, python-format
+msgid "Install '%s' to detect fullscreen windows."
+msgstr ""
+
+# plugin/donotdisturb
+#, python-format
+msgid "Install '%s' to detect screen sharing."
+msgstr ""
+
 # plugin/healthstats
 msgid "Health Statistics"
 msgstr ""

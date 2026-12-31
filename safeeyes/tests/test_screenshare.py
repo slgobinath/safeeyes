@@ -7,7 +7,7 @@ from unittest import mock
 import pytest
 
 from safeeyes import utility
-from safeeyes.plugins.donotdisturb import plugin, screenshare
+from safeeyes.plugins.donotdisturb import dependency_checker, plugin, screenshare
 
 WEBCAM = {
     "media.class": "Video/Source",
@@ -124,15 +124,54 @@ def test_do_not_disturb_works_without_pw_dump(monkeypatch, is_fullscreen):
     assert plugin.on_start_break(None) == is_fullscreen
 
 
-@pytest.mark.parametrize("desktop", ["gnome", "kde", "sway"])
-def test_pw_dump_is_not_a_dependency(monkeypatch, desktop):
-    monkeypatch.setattr(utility, "command_exist", lambda c: c != "pw-dump")
-    monkeypatch.setattr(utility, "IS_WAYLAND", True)
-    monkeypatch.setattr(utility, "DESKTOP_ENVIRONMENT", desktop)
-    path = f"{utility.SYSTEM_PLUGINS_DIR}/donotdisturb"
-    config = utility.load_json(f"{path}/config.json")
+def test_sharing_is_detected_without_wlrctl(monkeypatch):
+    set_pw_dump(monkeypatch, [pw_node(KWIN_SCREENCAST)])
+    monkeypatch.setenv("PATH", "")
+    find_fullscreen = plugin.is_active_window_skipped_wayland
+    init_plugin(monkeypatch)
+    monkeypatch.setattr(plugin, "is_active_window_skipped_wayland", find_fullscreen)
 
-    assert not utility.check_plugin_dependencies("donotdisturb", config, {}, path)
+    assert not find_fullscreen(True)
+    assert plugin.on_pre_break(None)
+
+
+@pytest.mark.parametrize(
+    "desktop, installed, loads, hinted",
+    [
+        ("sway", ["wlrctl", "pw-dump"], True, []),
+        ("sway", ["wlrctl"], True, ["pw-dump"]),
+        ("sway", ["pw-dump"], True, ["wlrctl"]),
+        ("sway", [], False, ["wlrctl", "pw-dump"]),
+        ("gnome", ["pw-dump"], True, []),
+        ("gnome", [], True, ["pw-dump"]),
+        ("kde", [], True, ["pw-dump"]),
+        ("x11", [], True, []),
+    ],
+)
+def test_dependencies(monkeypatch, desktop, installed, loads, hinted):
+    monkeypatch.syspath_prepend(utility.SYSTEM_PLUGINS_DIR)
+    monkeypatch.setattr(utility, "command_exist", lambda c: c in installed)
+    monkeypatch.setattr(utility, "IS_WAYLAND", desktop != "x11")
+    monkeypatch.setattr(utility, "DESKTOP_ENVIRONMENT", desktop)
+
+    [config] = utility.load_plugins_config(
+        {"plugins": [{"id": "donotdisturb", "enabled": True, "settings": {}}]}
+    )
+
+    assert config["error"] == (not loads)
+    key = "optional_dependencies_hint" if loads else "dependency_description"
+    dependency = config["meta"][key]
+    message = dependency.message if dependency else ""
+    assert [tool for tool in ("wlrctl", "pw-dump") if tool in message] == hinted
+
+
+def test_no_pw_dump_hint_when_sharing_is_ignored(monkeypatch):
+    monkeypatch.setattr(utility, "command_exist", lambda c: False)
+    monkeypatch.setattr(utility, "IS_WAYLAND", True)
+    monkeypatch.setattr(utility, "DESKTOP_ENVIRONMENT", "gnome")
+
+    settings = {"while_screen_sharing": False}
+    assert dependency_checker.optional_dependencies_hint({}, settings) is None
 
 
 def test_existing_users_get_the_setting(monkeypatch, tmp_path):
