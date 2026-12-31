@@ -141,10 +141,11 @@
         {
             "id": "screensaver",
             "enabled": true,
-            "version": "0.0.2",
+            "version": "0.0.3",
             "settings": {
                 "command": "",
-                "min_seconds": 3
+                "min_seconds": 3,
+                "lock_after_short_breaks": false
             }
         },
         {
