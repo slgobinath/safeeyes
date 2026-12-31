@@ -1,7 +1,7 @@
 {
     "meta": {
         "name": "Smart Pause",
-        "description": "Pause Safe Eyes if the system is idle",
+        "description": "Pause the break countdown while you are away",
         "version": "0.0.3"
     },
     "dependencies": {
@@ -14,7 +14,7 @@
     "settings": [
         {
             "id": "idle_time",
-            "label": "Minimum idle time to pause Safe Eyes (in seconds)",
+            "label": "Pause after being inactive for (in seconds)",
             "type": "INT",
             "default": 5,
             "max": 3600,
@@ -22,7 +22,7 @@
         },
         {
             "id": "postpone_if_active",
-            "label": "Postpone the next break until the system becomes idle",
+            "label": "If you are active when a break is due, wait until you are inactive",
             "type": "BOOL",
             "default": false
         }
