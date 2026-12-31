@@ -673,6 +673,32 @@ msgstr ""
 msgid "Managed automatically for this desktop env."
 msgstr ""
 
+msgid "Safe Eyes wants to run in the background."
+msgstr ""
+
+msgid "Startup"
+msgstr ""
+
+msgid "Automatically start on login"
+msgstr ""
+
+msgid "Request autostart"
+msgstr ""
+
+msgid "Disable autostart"
+msgstr ""
+
+msgid "Could not change autostart"
+msgstr ""
+
+msgid "Your desktop environment denied the request or does not support it."
+msgstr ""
+
+msgid ""
+"Phosh does not support this. You can add or remove Safe Eyes in GNOME "
+"Tweaks, under Startup Applications."
+msgstr ""
+
 #~ msgid "Show next break time in tray icon"
 #~ msgstr "Sonraki mola zamanını tepsi simgesinde göster"
 
