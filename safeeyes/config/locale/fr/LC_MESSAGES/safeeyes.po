@@ -682,6 +682,9 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
+msgid "Managed automatically for this desktop env."
+msgstr ""
+
 #~ msgid "Show next break time in tray icon"
 #~ msgstr "Afficher l’heure de la prochaine pause dans l’icône de notification"
 

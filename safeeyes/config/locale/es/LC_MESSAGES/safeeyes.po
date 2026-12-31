@@ -674,6 +674,9 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
+msgid "Managed automatically for this desktop env."
+msgstr ""
+
 #~ msgid "Show next break time in tray icon"
 #~ msgstr "Mostrar el tiempo del siguiente descanso en la barra de tareas"
 

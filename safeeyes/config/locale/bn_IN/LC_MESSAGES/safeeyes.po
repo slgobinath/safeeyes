@@ -669,6 +669,9 @@ msgstr "প্রয়োগ করুন"
 msgid "Cancel"
 msgstr "বাতিল"
 
+msgid "Managed automatically for this desktop env."
+msgstr ""
+
 #~ msgid "Show next break time in tray icon"
 #~ msgstr "ট্রে চিহ্নে পরবর্তী বিরতির সময় দেখান"
 

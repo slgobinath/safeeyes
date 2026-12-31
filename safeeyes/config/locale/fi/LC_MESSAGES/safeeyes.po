@@ -648,3 +648,6 @@ msgstr ""
 
 msgid "Cancel"
 msgstr ""
+
+msgid "Managed automatically for this desktop env."
+msgstr ""

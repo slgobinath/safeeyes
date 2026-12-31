@@ -661,6 +661,9 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
+msgid "Managed automatically for this desktop env."
+msgstr ""
+
 # Short break
 #~ msgid "Tightly close your eyes"
 #~ msgstr "Затворете плътно очи"

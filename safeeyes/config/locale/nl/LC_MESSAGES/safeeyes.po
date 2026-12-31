@@ -679,6 +679,9 @@ msgstr "Toepassen"
 msgid "Cancel"
 msgstr "Annuleren"
 
+msgid "Managed automatically for this desktop env."
+msgstr ""
+
 #~ msgid "Show next break time in tray icon"
 #~ msgstr "Volgende pauzetijd tonen op systeemvakpictogram"
 

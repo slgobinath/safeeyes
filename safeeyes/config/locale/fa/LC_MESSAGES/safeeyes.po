@@ -666,6 +666,9 @@ msgstr "اِعمال"
 msgid "Cancel"
 msgstr "لغو"
 
+msgid "Managed automatically for this desktop env."
+msgstr ""
+
 #~ msgid "Show next break time in tray icon"
 #~ msgstr "نمایش زمان استراحت بعدی در نقشک سینی"
 

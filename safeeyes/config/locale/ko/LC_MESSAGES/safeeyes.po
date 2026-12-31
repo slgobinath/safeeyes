@@ -658,6 +658,9 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
+msgid "Managed automatically for this desktop env."
+msgstr ""
+
 #~ msgid "Show next break time in tray icon"
 #~ msgstr "트레이 아이콘에 다음 휴식 시간 표시"
 

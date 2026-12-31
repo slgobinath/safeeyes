@@ -662,6 +662,9 @@ msgstr "应用"
 msgid "Cancel"
 msgstr "取消"
 
+msgid "Managed automatically for this desktop env."
+msgstr ""
+
 #~ msgid "Show next break time in tray icon"
 #~ msgstr "在托盘图标中显示下次休息时间"
 

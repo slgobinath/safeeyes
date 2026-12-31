@@ -673,6 +673,9 @@ msgstr "Rakenda"
 msgid "Cancel"
 msgstr "Katkesta"
 
+msgid "Managed automatically for this desktop env."
+msgstr ""
+
 #~ msgid "Show next break time in tray icon"
 #~ msgstr "Näita järgmise pausi aega paneeliikooni kõrval"
 
