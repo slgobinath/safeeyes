@@ -44,6 +44,19 @@ def test_disable_autostart_removes_broken_and_obsolete_links(autostart_dir):
     assert os.listdir(autostart_dir) == []
 
 
+def test_changes_are_logged(autostart_dir, caplog):
+    caplog.set_level("DEBUG")
+
+    Config.request_autostart()
+    assert f"Creating startup entry {autostart_dir / ENTRY}" in caplog.text
+
+    Config.disable_autostart()
+    assert f"Deleting startup entry {autostart_dir / ENTRY}" in caplog.text
+    assert f"No startup entry to delete at {autostart_dir / OBSOLETE_ENTRY}" in (
+        caplog.text
+    )
+
+
 def test_broken_link_is_repaired(autostart_dir):
     (autostart_dir / ENTRY).symlink_to("/nonexistent/new.desktop")
 

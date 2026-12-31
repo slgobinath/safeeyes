@@ -222,6 +222,12 @@ class Config:
         on_failure: typing.Optional[typing.Callable[[], None]] = None,
     ) -> None:
         """Request autostart for flatpak app."""
+        # The portal does this outside of the sandbox, in the config directory of the
+        # host. There is no way to look at the file from here.
+        logging.debug(
+            f"Asking the portal to {'create' if autostart else 'delete'}"
+            " ~/.config/autostart/io.github.slgobinath.SafeEyes.desktop on the host"
+        )
         try:
             cls.__send_autostart_request(autostart, on_failure)
         except GLib.Error as e:
@@ -351,7 +357,13 @@ class Config:
                 logging.error("Autostart was denied")
                 failed = True
 
-        if failed and on_failure is not None:
+        if not failed:
+            logging.debug(
+                "The portal enabled autostart (created the .desktop file)"
+                if autostart
+                else "The portal disabled autostart (deleted the .desktop file)"
+            )
+        elif on_failure is not None:
             on_failure()
 
     @classmethod
@@ -391,10 +403,13 @@ class Config:
         if os.path.islink(obsolete_entry):
             # if a link with the old naming exists, delete it and create a new one
             create_link = True
-            utility.delete(obsolete_entry)
+            cls._delete_startup_entry(obsolete_entry)
 
         if create_link:
-            logging.debug(f"Creating startup entry at {startup_entry}")
+            logging.debug(
+                f"Creating startup entry {startup_entry}"
+                f" (symlink to {utility.SYSTEM_DESKTOP_FILE})"
+            )
             # Create the folder if not exist
             utility.mkdir(os.path.dirname(startup_entry))
 
@@ -410,7 +425,15 @@ class Config:
     @classmethod
     def _remove_startup_entry(cls) -> None:
         """Remove start up entry for non-flatpak app."""
-        # utility.delete ignores missing files. Do not check os.path.exists first, it
-        # is False for broken symlinks, which would get repaired on the next start.
-        utility.delete(cls._startup_entry_path())
-        utility.delete(cls._obsolete_startup_entry_path())
+        cls._delete_startup_entry(cls._startup_entry_path())
+        cls._delete_startup_entry(cls._obsolete_startup_entry_path())
+
+    @classmethod
+    def _delete_startup_entry(cls, startup_entry: str) -> None:
+        # Do not use os.path.exists here, it is False for broken symlinks, which would
+        # get repaired on the next start.
+        if os.path.lexists(startup_entry):
+            logging.debug(f"Deleting startup entry {startup_entry}")
+            utility.delete(startup_entry)
+        else:
+            logging.debug(f"No startup entry to delete at {startup_entry}")
