@@ -411,10 +411,14 @@ class BreakScreen:
 
     def __destroy_all_screens(self) -> None:
         """Close all the break screens."""
+        if not self.windows:
+            return
+
         for win in self.windows:
             win.stop_fade_in()
             win.destroy()
         del self.windows[:]
+        utility.release_memory_later()
 
 
 @Gtk.Template(filename=BREAK_SCREEN_GLADE)

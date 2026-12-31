@@ -89,3 +89,32 @@ def test_renderer(monkeypatch, gpu_rendering, environment, expected):
 
     SafeEyes._initialize_renderer(App())
     assert os.environ.get("GSK_RENDERER") == expected
+
+
+def test_release_memory_without_glibc(monkeypatch):
+    # For example musl does not have malloc_trim
+    monkeypatch.setattr(utility.ctypes, "CDLL", lambda name: object())
+    utility.release_memory()
+
+
+def test_release_memory_later_is_scheduled_once(monkeypatch):
+    callbacks = []
+    released = []
+
+    def add_timeout(seconds, callback):
+        callbacks.append(callback)
+        return len(callbacks)
+
+    monkeypatch.setattr(utility.GLib, "timeout_add_seconds", add_timeout)
+    monkeypatch.setattr(utility, "release_memory", lambda: released.append(True))
+    monkeypatch.setattr(utility, "_release_memory_source", None)
+
+    utility.release_memory_later()
+    utility.release_memory_later()
+    assert len(callbacks) == 1
+
+    assert callbacks[0]() is utility.GLib.SOURCE_REMOVE
+    assert released == [True]
+
+    utility.release_memory_later()
+    assert len(callbacks) == 2

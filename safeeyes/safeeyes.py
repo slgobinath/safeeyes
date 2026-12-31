@@ -533,6 +533,7 @@ class SafeEyes(Gtk.Application):
 
     def _on_settings_close(self) -> None:
         self._settings_dialog = None
+        utility.release_memory_later()
 
     def save_settings(self, config: Config) -> None:
         """Listen to Settings dialog Save action and write to the config
