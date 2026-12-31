@@ -67,6 +67,7 @@ types = [
     {include-group = "tests"},
 ]
 tests = [
+    "croniter==8.0.1",
     "pytest==9.2.0",
     "time-machine==3.6.0",
 ]

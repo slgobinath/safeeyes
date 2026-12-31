@@ -36,6 +36,7 @@ def init(ctx, safeeyes_config, plugin_config):
     global context
     global session
     global statistics_reset_cron
+    global next_reset_time
 
     logging.debug("Initialize Health Stats plugin")
     context = ctx
@@ -55,12 +56,22 @@ def init(ctx, safeeyes_config, plugin_config):
             "total_resets": 0,
         }
 
-        session = context["session"]["plugin"].get("healthstats", {}).copy()
-        session.update(defaults)
-        if "no_of_breaks" in session:
+        saved = context["session"]["plugin"].get("healthstats", {})
+        if "no_of_breaks" in saved:
             # Ignore old format session.
-            session = defaults
+            saved = {}
+        session = {**defaults, **saved}
         context["session"]["plugin"]["healthstats"] = session
+
+        # The reset may have become due while Safe Eyes was not running. A period
+        # without any data is not counted, as init also runs for a disabled plugin.
+        if "next_reset_time" in session and (
+            session["breaks"] or session["screen_time"]
+        ):
+            next_reset_time = datetime.datetime.strptime(
+                session["next_reset_time"], "%Y-%m-%d %H:%M:%S"
+            )
+            _reset_stats()
 
     _get_next_reset_time()
 
@@ -173,6 +184,8 @@ def _get_next_reset_time():
         # TODO: consider catching Exception here instead of bare except
         logging.error("Error in statistics reset expression: " + statistics_reset_cron)
         next_reset_time = None
+        # Otherwise the old time would cause a reset on every restart
+        session.pop("next_reset_time", None)
 
 
 def _format_interval(seconds):
