@@ -28,6 +28,7 @@ from safeeyes.configuration import Config
 from safeeyes.context import Context
 from safeeyes.model import Break, TrayAction
 from safeeyes.translations import translate as _
+from safeeyes.ui.template import template_callback
 
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gdk
@@ -470,7 +471,8 @@ class BreakScreenWindow(Gtk.Window):
             tray_action.add_toolbar_button(toolbar_button)
             toolbar_button.connect(
                 "clicked",
-                lambda button, action: self.__tray_action(button, action),
+                # Do not capture self here, it would keep the window alive forever.
+                BreakScreenWindow.__tray_action,
                 tray_action,
             )
             toolbar_button.set_tooltip_text(_(tray_action.name))
@@ -520,6 +522,12 @@ class BreakScreenWindow(Gtk.Window):
     def stop_fade_in(self) -> None:
         self.grid1.remove_css_class("break_screen_fade_in")
 
+        if self.fade_in_css_provider is not None:
+            Gtk.StyleContext.remove_provider_for_display(
+                self.get_display(), self.fade_in_css_provider
+            )
+            self.fade_in_css_provider = None
+
     def __set_fade_in_animation_duration(self, fade_in_duration_ms: int) -> None:
         css_provider = Gtk.CssProvider()
         css_provider.load_from_data(
@@ -542,7 +550,8 @@ class BreakScreenWindow(Gtk.Window):
         for button in self.button_widgets:
             button.set_sensitive(enable_shortcut)
 
-    def __tray_action(self, button, tray_action: TrayAction) -> None:
+    @staticmethod
+    def __tray_action(button: Gtk.Button, tray_action: TrayAction) -> None:
         """Tray action handler.
 
         Hides all toolbar buttons for this action and call the action
@@ -582,7 +591,7 @@ class BreakScreenWindow(Gtk.Window):
 
         self.img_break.set_paintable(Gdk.Texture.new_for_pixbuf(pixbuf))
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_window_delete(self, *args) -> None:
         """Window close event handler."""
         logging.info("Closing the break screen")

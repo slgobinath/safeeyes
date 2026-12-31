@@ -26,6 +26,7 @@ from gi.repository import Gtk
 
 from safeeyes import utility
 from safeeyes.translations import translate as _
+from safeeyes.ui.template import template_callback
 
 ABOUT_DIALOG_GLADE = os.path.join(utility.BIN_DIRECTORY, "glade/about_dialog.glade")
 
@@ -63,12 +64,12 @@ class AboutDialog(Gtk.ApplicationWindow):
         """Show the About dialog."""
         self.present()
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_window_delete(self, *args) -> None:
         """Window close event handler."""
         self.destroy()
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_close_clicked(self, *args) -> None:
         """Close button click event handler."""
         self.destroy()
