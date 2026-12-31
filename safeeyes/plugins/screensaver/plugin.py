@@ -17,7 +17,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Screensaver plugin locks the desktop using native screensaver application,
-after long breaks.
+after long breaks, and optionally after short breaks.
 """
 
 import logging
@@ -35,7 +35,8 @@ from safeeyes.context import Context
 from safeeyes.model import TrayAction
 
 context: typing.Optional[Context] = None
-is_long_break: bool = False
+lock_after_break: bool = False
+lock_after_short_breaks: bool = False
 user_locked_screen = False
 lock_screen_command: typing.Union[list[str], typing.Callable[[], None], None] = None
 min_seconds = 0
@@ -183,11 +184,13 @@ def init(ctx, safeeyes_config, plugin_config):
     global context
     global lock_screen_command
     global min_seconds
+    global lock_after_short_breaks
     global tray_icon_path
     global icon_lock_later_path
     logging.debug("Initialize Screensaver plugin")
     context = ctx
     min_seconds = plugin_config["min_seconds"]
+    lock_after_short_breaks = plugin_config["lock_after_short_breaks"]
     tray_icon_path = os.path.join(plugin_config["path"], "resource/lock.png")
     icon_lock_later_path = os.path.join(
         plugin_config["path"], "resource/rotation-lock-symbolic.svg"
@@ -199,30 +202,37 @@ def init(ctx, safeeyes_config, plugin_config):
 
 
 def on_start_break(break_obj):
-    """Determine the break type and only if it is a long break, enable the
-    is_long_break flag.
+    """Determine from the break type and the settings whether the screen should be
+    locked after this break.
     """
-    global is_long_break
+    global lock_after_break
     global seconds_passed
     global user_locked_screen
     user_locked_screen = False
     seconds_passed = 0
 
-    is_long_break = break_obj.is_long_break()
+    lock_after_break = break_obj.is_long_break() or lock_after_short_breaks
 
 
 def on_countdown(countdown, seconds):
-    """Keep track of seconds passed from the beginning of long break."""
+    """Keep track of seconds passed from the beginning of the break."""
     global seconds_passed
     seconds_passed = seconds
 
 
 def on_stop_break():
-    """Lock the screen after a long break if the user has not skipped within
+    """Lock the screen after the break if the user has not skipped within
     min_seconds.
     """
-    if user_locked_screen or (is_long_break and seconds_passed >= min_seconds):
+    global lock_after_break
+    global user_locked_screen
+    if user_locked_screen or (lock_after_break and seconds_passed >= min_seconds):
         __lock_screen_in_background()
+
+    # on_start_break is not called for breaks which override this plugin to be
+    # disabled, but on_stop_break is. Do not carry over the state to those.
+    lock_after_break = False
+    user_locked_screen = False
 
 
 def get_tray_action(break_obj) -> list[TrayAction]:

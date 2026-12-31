@@ -2,7 +2,7 @@
     "meta": {
         "name": "Screensaver",
         "description": "Lock the screen after long breaks by starting screensaver/screen-lock",
-        "version": "0.0.2"
+        "version": "0.0.3"
     },
     "dependencies": {
         "python_modules": [],
@@ -25,6 +25,12 @@
             "default": 3,
             "max": 60,
             "min": 0
+        },
+        {
+            "id": "lock_after_short_breaks",
+            "label": "Also lock the screen after short breaks",
+            "type": "BOOL",
+            "default": false
         }
     ],
     "break_override_allowed": true
