@@ -58,17 +58,58 @@ def test_new_config_depends_on_memory(monkeypatch, config_file, size, enabled):
 
 def test_existing_choices_are_kept(monkeypatch, config_file):
     set_ram(monkeypatch, 2 * GIB)
-    user_config = utility.load_json(utility.SYSTEM_CONFIG_FILE_PATH)
-
     # The user explicitly enabled both
+    user_config = utility.load_json(utility.SYSTEM_CONFIG_FILE_PATH)
     config_file.write_text(json.dumps(user_config))
+
     config = Config.load()
     assert config.get("gpu_rendering") is True
     assert config.get("fade_in_break_screen") is True
 
-    # The config was written before the GPU setting existed
+
+@pytest.mark.parametrize("config_version", [None, "6.0.4"])
+@pytest.mark.parametrize(
+    "size, fade_in, expected_gpu, expected_fade_in",
+    [
+        (2 * GIB, True, False, False),
+        (8 * GIB, True, True, True),
+        (8 * GIB, False, True, False),
+    ],
+)
+def test_config_from_before_the_gpu_setting(
+    monkeypatch,
+    config_file,
+    config_version,
+    size,
+    fade_in,
+    expected_gpu,
+    expected_fade_in,
+):
+    set_ram(monkeypatch, size)
+    user_config = utility.load_json(utility.SYSTEM_CONFIG_FILE_PATH)
+    del user_config["gpu_rendering"]
+    user_config["fade_in_break_screen"] = fade_in
+    if config_version is not None:
+        user_config["meta"]["config_version"] = config_version
+    config_file.write_text(json.dumps(user_config))
+
+    Config.load()
+    saved = json.loads(config_file.read_text())
+    assert saved["gpu_rendering"] is expected_gpu
+    assert saved["fade_in_break_screen"] is expected_fade_in
+
+
+def test_fade_in_can_be_enabled_again(monkeypatch, config_file):
+    set_ram(monkeypatch, 2 * GIB)
+    user_config = utility.load_json(utility.SYSTEM_CONFIG_FILE_PATH)
     del user_config["gpu_rendering"]
     config_file.write_text(json.dumps(user_config))
+
+    config = Config.load()
+    assert config.get("fade_in_break_screen") is False
+    config.set("fade_in_break_screen", True)
+    config.save()
+
     config = Config.load()
     assert config.get("gpu_rendering") is False
     assert config.get("fade_in_break_screen") is True

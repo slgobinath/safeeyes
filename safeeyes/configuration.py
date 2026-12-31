@@ -83,6 +83,14 @@ class Config:
                     )
                     user_config = new_user_config
 
+            if "gpu_rendering" not in user_config_disk:
+                # First start since this setting exists. Without GPU rendering, the
+                # fade in effect can stutter, so turn it off as well. Save the setting,
+                # so that this happens only once and the user can enable it again.
+                user_config["gpu_rendering"] = system_config["gpu_rendering"]
+                if not system_config["gpu_rendering"]:
+                    user_config["fade_in_break_screen"] = False
+
         utility.merge_plugins(user_config)
 
         cfg = cls(user_config, system_config)
