@@ -55,7 +55,7 @@ jobs:
           token: ${{ secrets.GH_API_SECRET }}
 
       - name: Publish to PyPi
-        uses: pypa/gh-action-pypi-publish@76f52bc884231f62b9a034ebfe128415bbaabdfc # 1.12.4
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # 1.14.3
         with:
           password: ${{ secrets.PYPI_API_TOKEN }}
 
