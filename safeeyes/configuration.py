@@ -49,7 +49,7 @@ class Config:
         # Read the config files
         user_config = utility.load_json(utility.CONFIG_FILE_PATH)
         user_config_disk = copy.deepcopy(user_config)
-        system_config = utility.load_json(utility.SYSTEM_CONFIG_FILE_PATH)
+        system_config = cls.load_defaults()
         # If there any breaking changes in long_breaks, short_breaks or any other keys,
         # use the force_upgrade_keys list
         force_upgrade_keys: list[str] = []
@@ -99,6 +99,17 @@ class Config:
             cls._create_startup_entry(force=False)
 
         return cfg
+
+    @classmethod
+    def load_defaults(cls) -> dict[str, typing.Any]:
+        """Load the default config, adjusted to the RAM of this system."""
+        defaults = utility.load_json(utility.SYSTEM_CONFIG_FILE_PATH)
+        if utility.has_low_memory():
+            # GPU rendering needs more RAM. Without it, the fade in effect needs more
+            # CPU, which is usually slow on these systems.
+            defaults["gpu_rendering"] = False
+            defaults["fade_in_break_screen"] = False
+        return defaults
 
     def __init__(
         self,

@@ -82,6 +82,7 @@ class SettingsDialog(Gtk.ApplicationWindow):
     switch_random_order: Gtk.Switch = Gtk.Template.Child()
     switch_postpone: Gtk.Switch = Gtk.Template.Child()
     switch_fade_in_break_screen: Gtk.Switch = Gtk.Template.Child()
+    switch_gpu_rendering: Gtk.Switch = Gtk.Template.Child()
     switch_persist: Gtk.Switch = Gtk.Template.Child()
     info_bar_long_break: Gtk.InfoBar = Gtk.Template.Child()
 
@@ -202,6 +203,7 @@ class SettingsDialog(Gtk.ApplicationWindow):
         self.switch_fade_in_break_screen.set_active(
             config.get("fade_in_break_screen", True)
         )
+        self.switch_gpu_rendering.set_active(config.get("gpu_rendering"))
         self.switch_persist.set_active(config.get("persist_state"))
 
         self.info_bar_long_break.hide()
@@ -234,7 +236,7 @@ class SettingsDialog(Gtk.ApplicationWindow):
             response_id = dialog.choose_finish(result)
             if response_id == 1:
                 # Reset the draft only; OK or Apply will write it to disk.
-                defaults = utility.load_json(utility.SYSTEM_CONFIG_FILE_PATH)
+                defaults = Config.load_defaults()
                 user_config = copy.deepcopy(defaults)
                 utility.merge_plugins(user_config)
                 new_config = Config(user_config, defaults)
@@ -541,6 +543,12 @@ class SettingsDialog(Gtk.ApplicationWindow):
                 "shortcut_disable_time",
                 self.spin_disable_keyboard_shortcut.get_value_as_int(),
             )
+            self._set_apply_sensitive()
+
+    @Gtk.Template.Callback()
+    def on_switch_gpu_rendering_activated(self, switch, _pspec) -> None:
+        if not self.initializing:
+            self.config.set("gpu_rendering", self.switch_gpu_rendering.get_active())
             self._set_apply_sensitive()
 
     @Gtk.Template.Callback()

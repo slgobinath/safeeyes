@@ -23,6 +23,7 @@ application.
 import atexit
 import gettext
 import logging
+import os
 from importlib import metadata
 from pathlib import Path
 import re
@@ -299,6 +300,7 @@ class SafeEyes(Gtk.Application):
         logging.info("Starting up Application")
 
         self.config = Config.load()
+        self._initialize_renderer()
 
         # Initialize the Safe Eyes Context
         if self.config.get("persist_state"):
@@ -359,6 +361,16 @@ class SafeEyes(Gtk.Application):
 
         if self.plugins_manager.needs_retry():
             GLib.timeout_add_seconds(1, self._retry_errored_plugins)
+
+    def _initialize_renderer(self) -> None:
+        """Select the GTK renderer.
+
+        GTK reads this only once, when the first window is created. Changing the
+        setting needs a restart.
+        """
+        if not self.config.get("gpu_rendering"):
+            # Do not override the choice of the user, if there is any.
+            os.environ.setdefault("GSK_RENDERER", "cairo")
 
     def _initialize_styles(self):
         utility.load_css_file(

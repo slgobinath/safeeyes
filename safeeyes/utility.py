@@ -79,6 +79,7 @@ SYSTEM_ICONS = os.path.join(BIN_DIRECTORY, "platform/icons")
 DESKTOP_ENVIRONMENT = None
 MOBILE_ENVIRONMENTS = ("phosh", "plasma-mobile", "sxmo")
 IS_WAYLAND = False
+LOW_MEMORY_LIMIT = 4 * 1024**3
 
 
 def get_resource_path(resource_name):
@@ -383,6 +384,25 @@ def is_wayland():
     else:
         IS_WAYLAND = bool(re.search(b"wayland", output, re.IGNORECASE))
     return IS_WAYLAND
+
+
+def has_low_memory() -> bool:
+    """Check if the system has 4 GB of RAM or less.
+
+    If the amount of RAM is unknown, assume that it is low.
+    """
+    try:
+        pages = os.sysconf("SC_PHYS_PAGES")
+        page_size = os.sysconf("SC_PAGE_SIZE")
+    except (ValueError, OSError):
+        pages = page_size = -1
+
+    # sysconf returns -1 if it does not know the value
+    if pages <= 0 or page_size <= 0:
+        logging.warning("Failed to detect the amount of RAM")
+        return True
+
+    return pages * page_size <= LOW_MEMORY_LIMIT
 
 
 def is_flatpak() -> bool:

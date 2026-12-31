@@ -432,6 +432,32 @@
                                       </object>
                                     </child>
                                     <child>
+                                      <object class="GtkBox" id="box_gpu_rendering">
+                                        <property name="visible">1</property>
+                                        <property name="spacing">5</property>
+                                        <property name="tooltip-text" translatable="yes">Restart Safe Eyes to apply this change</property>
+                                        <child>
+                                          <object class="GtkLabel" id="lbl_gpu_rendering">
+                                            <property name="visible">1</property>
+                                            <property name="hexpand">1</property>
+                                            <property name="xalign">0</property>
+                                            <property name="wrap">1</property>
+                                            <property name="wrap-mode">word-char</property>
+                                            <property name="label" translatable="yes">Enable GPU rendering (increases RAM usage)</property>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkSwitch" id="switch_gpu_rendering">
+                                            <property name="visible">1</property>
+                                            <property name="can-focus">1</property>
+                                            <property name="halign">end</property>
+                                            <property name="valign">center</property>
+                                            <signal name="notify::active" handler="on_switch_gpu_rendering_activated" swapped="no"/>
+                                          </object>
+                                        </child>
+                                      </object>
+                                    </child>
+                                    <child>
                                       <object class="GtkBox" id="box16_random_order">
                                         <property name="visible">1</property>
                                         <property name="spacing">5</property>

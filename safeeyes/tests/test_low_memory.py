@@ -1,0 +1,91 @@
+import json
+import os
+
+import pytest
+
+from safeeyes import utility
+from safeeyes.configuration import Config
+from safeeyes.safeeyes import SafeEyes
+
+GIB = 1024**3
+
+
+def set_ram(monkeypatch, size):
+    values = {"SC_PHYS_PAGES": size // 4096, "SC_PAGE_SIZE": 4096}
+    monkeypatch.setattr(utility.os, "sysconf", values.__getitem__)
+
+
+@pytest.fixture
+def config_file(monkeypatch, tmp_path):
+    path = tmp_path / "safeeyes.json"
+    monkeypatch.setattr(utility, "CONFIG_DIRECTORY", str(tmp_path))
+    monkeypatch.setattr(utility, "CONFIG_FILE_PATH", str(path))
+    monkeypatch.setattr(utility, "USER_PLUGINS_DIR", str(tmp_path / "plugins"))
+    # Do not touch the real autostart entry
+    monkeypatch.setattr(Config, "_enable_autostart_initial", lambda: None)
+    monkeypatch.setattr(Config, "_create_startup_entry", lambda force=False: None)
+    return path
+
+
+@pytest.mark.parametrize(
+    "size, low", [(2 * GIB, True), (4 * GIB, True), (4 * GIB + 4096, False)]
+)
+def test_low_memory_limit(monkeypatch, size, low):
+    set_ram(monkeypatch, size)
+    assert utility.has_low_memory() is low
+
+
+def test_unknown_memory_is_low(monkeypatch):
+    monkeypatch.setattr(utility.os, "sysconf", lambda name: -1)
+    assert utility.has_low_memory()
+
+    def unsupported(name):
+        raise ValueError("unrecognized configuration name")
+
+    monkeypatch.setattr(utility.os, "sysconf", unsupported)
+    assert utility.has_low_memory()
+
+
+@pytest.mark.parametrize("size, enabled", [(4 * GIB, False), (8 * GIB, True)])
+def test_new_config_depends_on_memory(monkeypatch, config_file, size, enabled):
+    set_ram(monkeypatch, size)
+    Config.load()
+
+    saved = json.loads(config_file.read_text())
+    assert saved["gpu_rendering"] is enabled
+    assert saved["fade_in_break_screen"] is enabled
+
+
+def test_existing_choices_are_kept(monkeypatch, config_file):
+    set_ram(monkeypatch, 2 * GIB)
+    user_config = utility.load_json(utility.SYSTEM_CONFIG_FILE_PATH)
+
+    # The user explicitly enabled both
+    config_file.write_text(json.dumps(user_config))
+    config = Config.load()
+    assert config.get("gpu_rendering") is True
+    assert config.get("fade_in_break_screen") is True
+
+    # The config was written before the GPU setting existed
+    del user_config["gpu_rendering"]
+    config_file.write_text(json.dumps(user_config))
+    config = Config.load()
+    assert config.get("gpu_rendering") is False
+    assert config.get("fade_in_break_screen") is True
+
+
+@pytest.mark.parametrize(
+    "gpu_rendering, environment, expected",
+    [(False, None, "cairo"), (True, None, None), (False, "gl", "gl")],
+)
+def test_renderer(monkeypatch, gpu_rendering, environment, expected):
+    # Restores the variable after the test, even if it was unset before
+    monkeypatch.setenv("GSK_RENDERER", environment or "")
+    if environment is None:
+        del os.environ["GSK_RENDERER"]
+
+    class App:
+        config = Config({"gpu_rendering": gpu_rendering}, {})
+
+    SafeEyes._initialize_renderer(App())
+    assert os.environ.get("GSK_RENDERER") == expected

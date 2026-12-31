@@ -17,6 +17,7 @@
     "shortcut_postpone": 65,
     "fade_in_break_screen": true,
     "fade_in_break_screen_duration": 1500,
+    "gpu_rendering": true,
     "strict_break": false,
     "short_breaks": [{
             "name": "Gently close your eyes"
