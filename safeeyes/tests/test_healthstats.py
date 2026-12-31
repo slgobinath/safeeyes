@@ -21,12 +21,12 @@ SAVED = {
 }
 
 
-def init_plugin(monkeypatch, saved):
+def init_plugin(monkeypatch, saved, plugin_config=None):
     """Initialize the plugin as after a restart of Safe Eyes."""
     monkeypatch.setattr(healthstats, "session", None)
     monkeypatch.setattr(healthstats, "next_reset_time", None)
     session = {"plugin": {}} if saved is None else {"plugin": {"healthstats": saved}}
-    healthstats.init({"session": session}, {}, {})
+    healthstats.init({"session": session}, {}, plugin_config or {})
     return session["plugin"]["healthstats"]
 
 
@@ -53,6 +53,32 @@ def test_reset_due_while_not_running(monkeypatch):
         "total_resets": 4,
         "next_reset_time": "2025-03-05 00:00:00",
     }
+
+
+def test_overdue_reset_without_data_is_not_counted(monkeypatch):
+    saved = SAVED | {
+        "breaks": 0,
+        "skipped_breaks": 0,
+        "screen_time": 0,
+        "next_reset_time": "2025-03-04 00:00:00",
+    }
+
+    assert init_plugin(monkeypatch, saved) == saved | {
+        "next_reset_time": "2025-03-05 00:00:00"
+    }
+
+
+def test_invalid_cron_expression_resets_only_once(monkeypatch):
+    config = {"statistics_reset_cron": "not a cron expression"}
+    saved = SAVED | {"next_reset_time": "2025-03-04 00:00:00"}
+
+    session = init_plugin(monkeypatch, saved, config)
+    assert session["total_resets"] == 4
+    assert "next_reset_time" not in session
+
+    session["breaks"] = 2
+    session = init_plugin(monkeypatch, session.copy(), config)
+    assert (session["breaks"], session["total_resets"]) == (2, 4)
 
 
 @pytest.mark.parametrize("saved", [None, {"no_of_breaks": 7}])
