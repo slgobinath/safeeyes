@@ -79,7 +79,7 @@ SYSTEM_ICONS = os.path.join(BIN_DIRECTORY, "platform/icons")
 DESKTOP_ENVIRONMENT = None
 MOBILE_ENVIRONMENTS = ("phosh", "plasma-mobile", "sxmo")
 IS_WAYLAND = False
-IS_LAYER_SHELL = False
+IS_LAYER_SHELL_AVAILABLE = False
 
 
 def get_resource_path(resource_name):
@@ -386,25 +386,25 @@ def is_wayland():
     return IS_WAYLAND
 
 
-def is_layer_shell():
+def is_layer_shell_available():
     """Determine is the compositor supports Layer Shell extension."""
-    global IS_LAYER_SHELL
+    global IS_LAYER_SHELL_AVAILABLE
 
     if not is_wayland():
-        IS_LAYER_SHELL = False
-        return IS_LAYER_SHELL
+        IS_LAYER_SHELL_AVAILABLE = False
+        return IS_LAYER_SHELL_AVAILABLE
 
     try:
         gi.require_version("Gtk4LayerShell", "1.0")
         from gi.repository import Gtk4LayerShell
     except (ValueError, ImportError):
         logging.info("gtk4-layer-shell not available; layer-shell support is disabled")
-        IS_LAYER_SHELL = False
-        return IS_LAYER_SHELL
+        IS_LAYER_SHELL_AVAILABLE = False
+        return IS_LAYER_SHELL_AVAILABLE
 
-    IS_LAYER_SHELL = Gtk4LayerShell.is_supported()
+    IS_LAYER_SHELL_AVAILABLE = Gtk4LayerShell.is_supported()
 
-    if IS_LAYER_SHELL:
+    if IS_LAYER_SHELL_AVAILABLE:
         logging.info("Layer-shell support is enabled")
     else:
         logging.info(
@@ -412,7 +412,7 @@ def is_layer_shell():
             " layer-shell support is disabled"
         )
 
-    return IS_LAYER_SHELL
+    return IS_LAYER_SHELL_AVAILABLE
 
 
 def is_flatpak() -> bool:

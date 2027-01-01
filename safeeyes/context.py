@@ -85,7 +85,7 @@ class Context(MutableMapping):
     api: API
     desktop: str
     is_wayland: bool
-    is_layer_shell: bool
+    is_layer_shell_available: bool
     is_flatpak: bool
     locale: gettext.NullTranslations
     session: dict[str, typing.Any]
@@ -108,7 +108,7 @@ class Context(MutableMapping):
         self.version = version
         self.desktop = utility.desktop_environment()
         self.is_wayland = utility.is_wayland()
-        self.is_layer_shell = utility.is_layer_shell()
+        self.is_layer_shell_available = utility.is_layer_shell_available()
         self.is_flatpak = utility.is_flatpak()
         self.locale = locale
         self.session = session

@@ -74,6 +74,7 @@ class BreakScreen:
         self._keyboard_release_event = threading.Event()
         self.keyboard_regrab_delay = 5.0
         self.keyboard_regrab_interval = 1.0
+        self.use_layer_shell = False
 
         if not self.context.is_wayland:
             import Xlib.display
@@ -106,6 +107,7 @@ class BreakScreen:
             "fade_in_break_screen_duration", 1500
         )
         self.strict_break = config.get("strict_break", False)
+        self.use_layer_shell = config.get("use_layer_shell", False)
 
     def skip_break(self) -> None:
         """Skip the break from the break screen."""
@@ -223,7 +225,7 @@ class BreakScreen:
             target_opacity = 0.9 if self.context.desktop == "kde" else 1.0
             window.configure_opacity(target_opacity, self.fade_in_break_screen)
 
-            if self.context.is_layer_shell:
+            if self.use_layer_shell and self.context.is_layer_shell_available:
                 gi.require_version("Gtk4LayerShell", "1.0")
                 from gi.repository import Gtk4LayerShell as LayerShell
 

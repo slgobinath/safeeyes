@@ -18,6 +18,7 @@
     "fade_in_break_screen": true,
     "fade_in_break_screen_duration": 1500,
     "strict_break": false,
+    "use_layer_shell": false,
     "short_breaks": [{
             "name": "Gently close your eyes"
         },
