@@ -30,6 +30,7 @@ from gi.repository import Gtk
 from safeeyes import utility
 from safeeyes.model import PluginDependency
 from safeeyes.translations import translate as _
+from safeeyes.ui.template import template_callback
 
 REQUIRED_PLUGIN_DIALOG_GLADE = os.path.join(
     utility.BIN_DIRECTORY, "glade/required_plugin_dialog.glade"
@@ -77,18 +78,18 @@ class RequiredPluginDialog(Gtk.ApplicationWindow):
         """Show the dialog."""
         self.present()
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_window_delete(self, *args) -> None:
         """Window close event handler."""
         self.destroy()
         self.on_quit()
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_close_clicked(self, *args) -> None:
         self.destroy()
         self.on_quit()
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_disable_plugin_clicked(self, *args) -> None:
         self.destroy()
         self.on_disable_plugin()

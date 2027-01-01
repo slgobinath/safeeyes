@@ -18,6 +18,7 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 """This module contains utility functions for Safe Eyes and its plugins."""
 
+import ctypes
 import errno
 import hashlib
 import inspect
@@ -79,6 +80,8 @@ SYSTEM_ICONS = os.path.join(BIN_DIRECTORY, "platform/icons")
 DESKTOP_ENVIRONMENT = None
 MOBILE_ENVIRONMENTS = ("phosh", "plasma-mobile", "sxmo")
 IS_WAYLAND = False
+LOW_MEMORY_LIMIT = 4 * 1024**3
+_release_memory_source: typing.Optional[int] = None
 
 
 def get_resource_path(resource_name):
@@ -383,6 +386,52 @@ def is_wayland():
     else:
         IS_WAYLAND = bool(re.search(b"wayland", output, re.IGNORECASE))
     return IS_WAYLAND
+
+
+def has_low_memory() -> bool:
+    """Check if the system has 4 GB of RAM or less.
+
+    If the amount of RAM is unknown, assume that it is low.
+    """
+    try:
+        pages = os.sysconf("SC_PHYS_PAGES")
+        page_size = os.sysconf("SC_PAGE_SIZE")
+    except (ValueError, OSError):
+        pages = page_size = -1
+
+    # sysconf returns -1 if it does not know the value
+    if pages <= 0 or page_size <= 0:
+        logging.warning("Failed to detect the amount of RAM")
+        return True
+
+    return pages * page_size <= LOW_MEMORY_LIMIT
+
+
+def release_memory() -> None:
+    """Return freed memory to the system.
+
+    glibc keeps freed memory for later use, but the next break is usually many minutes
+    away. Other C libraries do not have malloc_trim.
+    """
+    try:
+        malloc_trim = ctypes.CDLL(None).malloc_trim
+    except (AttributeError, OSError):
+        return
+    malloc_trim(0)
+
+
+def release_memory_later() -> None:
+    """Call release_memory once GTK had time to free the closed windows."""
+    global _release_memory_source
+
+    def release() -> bool:
+        global _release_memory_source
+        _release_memory_source = None
+        release_memory()
+        return GLib.SOURCE_REMOVE
+
+    if _release_memory_source is None:
+        _release_memory_source = GLib.timeout_add_seconds(2, release)
 
 
 def is_flatpak() -> bool:

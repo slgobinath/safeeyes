@@ -49,7 +49,7 @@ class Config:
         # Read the config files
         user_config = utility.load_json(utility.CONFIG_FILE_PATH)
         user_config_disk = copy.deepcopy(user_config)
-        system_config = utility.load_json(utility.SYSTEM_CONFIG_FILE_PATH)
+        system_config = cls.load_defaults()
         # If there any breaking changes in long_breaks, short_breaks or any other keys,
         # use the force_upgrade_keys list
         force_upgrade_keys: list[str] = []
@@ -83,6 +83,14 @@ class Config:
                     )
                     user_config = new_user_config
 
+            if "gpu_rendering" not in user_config_disk:
+                # First start since this setting exists. Without GPU rendering, the
+                # fade in effect can stutter, so turn it off as well. Save the setting,
+                # so that this happens only once and the user can enable it again.
+                user_config["gpu_rendering"] = system_config["gpu_rendering"]
+                if not system_config["gpu_rendering"]:
+                    user_config["fade_in_break_screen"] = False
+
         utility.merge_plugins(user_config)
 
         cfg = cls(user_config, system_config)
@@ -99,6 +107,17 @@ class Config:
             cls._create_startup_entry(force=False)
 
         return cfg
+
+    @classmethod
+    def load_defaults(cls) -> dict[str, typing.Any]:
+        """Load the default config, adjusted to the RAM of this system."""
+        defaults = utility.load_json(utility.SYSTEM_CONFIG_FILE_PATH)
+        if utility.has_low_memory():
+            # GPU rendering needs more RAM. Without it, the fade in effect needs more
+            # CPU, which is usually slow on these systems.
+            defaults["gpu_rendering"] = False
+            defaults["fade_in_break_screen"] = False
+        return defaults
 
     def __init__(
         self,

@@ -631,6 +631,12 @@ msgstr ""
 msgid "Fade in duration (in milliseconds)"
 msgstr ""
 
+msgid "Enable GPU rendering (increases RAM usage)"
+msgstr ""
+
+msgid "Restart Safe Eyes to apply this change"
+msgstr ""
+
 msgid "Keep editing"
 msgstr ""
 

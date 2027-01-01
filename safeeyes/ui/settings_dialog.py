@@ -26,6 +26,7 @@ from safeeyes import utility
 from safeeyes.configuration import Config
 from safeeyes.model import PluginDependency
 from safeeyes.translations import translate as _
+from safeeyes.ui.template import template_callback
 
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gdk, Gtk, Gio
@@ -82,6 +83,7 @@ class SettingsDialog(Gtk.ApplicationWindow):
     switch_random_order: Gtk.Switch = Gtk.Template.Child()
     switch_postpone: Gtk.Switch = Gtk.Template.Child()
     switch_fade_in_break_screen: Gtk.Switch = Gtk.Template.Child()
+    switch_gpu_rendering: Gtk.Switch = Gtk.Template.Child()
     switch_persist: Gtk.Switch = Gtk.Template.Child()
     info_bar_long_break: Gtk.InfoBar = Gtk.Template.Child()
 
@@ -119,12 +121,13 @@ class SettingsDialog(Gtk.ApplicationWindow):
         )
         # GTK overwrites the default size once the window is shown.
         self.page_buttons_width, _height = self.get_default_size()
-        self.connect("realize", self.__on_realize)
+        # Do not pass a bound method here, it would keep the dialog alive.
+        self.connect("realize", SettingsDialog.__on_realize)
 
         # Set the current values of input fields
         self.__initialize(config)
 
-    def __on_realize(self, _widget: Gtk.Widget) -> None:
+    def __on_realize(self) -> None:
         surface = self.get_surface()
         if surface is None:
             return
@@ -150,7 +153,7 @@ class SettingsDialog(Gtk.ApplicationWindow):
         self.stack_switcher.set_visible(not narrow)
         self.dropdown_pages.set_visible(narrow)
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_page_selected(self, dropdown: Gtk.DropDown, _param) -> None:
         page = dropdown.get_selected_item()
         if isinstance(page, Gtk.StackPage):
@@ -165,11 +168,7 @@ class SettingsDialog(Gtk.ApplicationWindow):
         self.last_short_break_interval = config.get("short_break_interval")
 
         # Remove breaks from the container
-        self.__clear_children(self.box_short_breaks)
-        self.__clear_children(self.box_long_breaks)
-        self.__clear_children(self.box_plugins)
-        self.plugin_items.clear()
-        self.plugin_map.clear()
+        self.__clear_items()
 
         for short_break in config.get("short_breaks"):
             self.__create_break_item(short_break, True)
@@ -202,6 +201,7 @@ class SettingsDialog(Gtk.ApplicationWindow):
         self.switch_fade_in_break_screen.set_active(
             config.get("fade_in_break_screen", True)
         )
+        self.switch_gpu_rendering.set_active(config.get("gpu_rendering"))
         self.switch_persist.set_active(config.get("persist_state"))
 
         self.info_bar_long_break.hide()
@@ -226,7 +226,7 @@ class SettingsDialog(Gtk.ApplicationWindow):
         box.set_visible(True)
         parent_box.append(box)
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_reset_menu_clicked(self, button: Gtk.Button) -> None:
         self.popover.hide()
 
@@ -234,7 +234,7 @@ class SettingsDialog(Gtk.ApplicationWindow):
             response_id = dialog.choose_finish(result)
             if response_id == 1:
                 # Reset the draft only; OK or Apply will write it to disk.
-                defaults = utility.load_json(utility.SYSTEM_CONFIG_FILE_PATH)
+                defaults = Config.load_defaults()
                 user_config = copy.deepcopy(defaults)
                 utility.merge_plugins(user_config)
                 new_config = Config(user_config, defaults)
@@ -252,6 +252,24 @@ class SettingsDialog(Gtk.ApplicationWindow):
         messagedialog.set_default_button(0)
 
         messagedialog.choose(self, None, __confirmation_dialog_response)
+
+    def __clear_items(self) -> None:
+        self.__clear_children(self.box_short_breaks)
+        self.__clear_children(self.box_long_breaks)
+        self.__clear_children(self.box_plugins)
+        self.plugin_items.clear()
+        self.plugin_map.clear()
+
+    def __close(self) -> None:
+        self.on_close()
+        # The items keep references to this dialog. Remove them, so that it can be
+        # freed.
+        self.__clear_items()
+        # Both use the pages of the stack. GTK can crash if they are still connected to
+        # it when the dialog is freed.
+        self.stack_switcher.set_stack(None)
+        self.dropdown_pages.set_model(None)
+        self.destroy()
 
     def __clear_children(self, widget: Gtk.Box) -> None:
         while (child := widget.get_last_child()) is not None:
@@ -399,7 +417,7 @@ class SettingsDialog(Gtk.ApplicationWindow):
     def _set_apply_sensitive(self) -> None:
         self.btn_apply.set_sensitive(self.config != self.original_config)
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_switch_postpone_activate(self, switch, state) -> None:
         """Event handler to the state change of the postpone switch.
 
@@ -413,7 +431,7 @@ class SettingsDialog(Gtk.ApplicationWindow):
             self.config.set("allow_postpone", self.switch_postpone.get_active())
             self._set_apply_sensitive()
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_dropdown_postpone_unit_selected_item(self, dropdown, _pspec) -> None:
         if not self.initializing:
             self.config.set(
@@ -426,7 +444,7 @@ class SettingsDialog(Gtk.ApplicationWindow):
             )
             self._set_apply_sensitive()
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_spin_postpone_duration_change(self, spin_button, *value) -> None:
         if not self.initializing:
             self.config.set(
@@ -434,7 +452,7 @@ class SettingsDialog(Gtk.ApplicationWindow):
             )
             self._set_apply_sensitive()
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_switch_fade_in_break_screen_activated(self, switch, _pspec) -> None:
         if not self.initializing:
             self.config.set(
@@ -442,7 +460,7 @@ class SettingsDialog(Gtk.ApplicationWindow):
             )
             self._set_apply_sensitive()
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_spin_fade_in_break_screen_duration_change(self, spin_button, *value) -> None:
         if not self.initializing:
             self.config.set(
@@ -451,7 +469,7 @@ class SettingsDialog(Gtk.ApplicationWindow):
             )
             self._set_apply_sensitive()
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_spin_short_break_interval_change(self, spin_button, *value) -> None:
         """Event handler for value change of short break interval."""
         short_break_interval = self.spin_short_break_interval.get_value_as_int()
@@ -479,7 +497,7 @@ class SettingsDialog(Gtk.ApplicationWindow):
             )
             self._set_apply_sensitive()
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_spin_short_break_duration_change(self, spin_button, *value) -> None:
         if not self.initializing:
             self.config.set(
@@ -488,7 +506,7 @@ class SettingsDialog(Gtk.ApplicationWindow):
             )
             self._set_apply_sensitive()
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_spin_long_break_interval_change(self, spin_button, *value) -> None:
         """Event handler for value change of long break interval."""
         if not self.initializing and not self.infobar_long_break_shown:
@@ -501,7 +519,7 @@ class SettingsDialog(Gtk.ApplicationWindow):
             )
             self._set_apply_sensitive()
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_spin_long_break_duration_change(self, spin_button, *value) -> None:
         if not self.initializing:
             self.config.set(
@@ -509,12 +527,12 @@ class SettingsDialog(Gtk.ApplicationWindow):
             )
             self._set_apply_sensitive()
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_info_bar_long_break_close(self, infobar, *user_data) -> None:
         """Event handler for info bar close action."""
         self.info_bar_long_break.hide()
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_spin_time_to_prepare_change(self, spin_button, *value) -> None:
         if not self.initializing:
             self.config.set(
@@ -522,19 +540,19 @@ class SettingsDialog(Gtk.ApplicationWindow):
             )
             self._set_apply_sensitive()
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_switch_random_order_activated(self, switch, _gparam) -> None:
         if not self.initializing:
             self.config.set("random_order", self.switch_random_order.get_active())
             self._set_apply_sensitive()
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_switch_strict_break_activated(self, switch, _gparam) -> None:
         if not self.initializing:
             self.config.set("strict_break", self.switch_strict_break.get_active())
             self._set_apply_sensitive()
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_spin_shortcut_disable_time_change(self, spin_button, *value) -> None:
         if not self.initializing:
             self.config.set(
@@ -543,13 +561,19 @@ class SettingsDialog(Gtk.ApplicationWindow):
             )
             self._set_apply_sensitive()
 
-    @Gtk.Template.Callback()
+    @template_callback
+    def on_switch_gpu_rendering_activated(self, switch, _pspec) -> None:
+        if not self.initializing:
+            self.config.set("gpu_rendering", self.switch_gpu_rendering.get_active())
+            self._set_apply_sensitive()
+
+    @template_callback
     def on_switch_persist_state_activated(self, switch, _gparam) -> None:
         if not self.initializing:
             self.config.set("persist_state", self.switch_persist.get_active())
             self._set_apply_sensitive()
 
-    @Gtk.Template.Callback()
+    @template_callback
     def add_break(self, button) -> None:
         """Event handler for add break button."""
         dialog = NewBreakDialog(
@@ -558,11 +582,11 @@ class SettingsDialog(Gtk.ApplicationWindow):
         )
         dialog.show()
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_request_autostart_clicked(self, button: Gtk.Button) -> None:
         self.config.request_autostart(on_failure=self.__show_autostart_error)
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_disable_autostart_clicked(self, button: Gtk.Button) -> None:
         self.config.disable_autostart(on_failure=self.__show_autostart_error)
 
@@ -588,16 +612,14 @@ class SettingsDialog(Gtk.ApplicationWindow):
             )
         messagedialog.show(self)
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_ok_clicked(self, *args) -> None:
         if self.config != self.original_config:
             self.on_save_settings(self.config)  # Call the provided save method
 
-        self.on_close()
+        self.__close()
 
-        self.destroy()
-
-    @Gtk.Template.Callback()
+    @template_callback
     def on_apply_clicked(self, *args) -> None:
         if self.config != self.original_config:
             self.on_save_settings(self.config)  # Call the provided save method
@@ -605,30 +627,25 @@ class SettingsDialog(Gtk.ApplicationWindow):
         self.original_config = self.config.clone()
         self.__initialize(self.config)
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_cancel_clicked(self, *args) -> None:
-        self.on_close()
+        self.__close()
 
-        self.destroy()
-
-    @Gtk.Template.Callback()
+    @template_callback
     def on_window_delete(self, *args) -> bool:
         """Called when the close button in the title bar is clicked."""
         if self.config == self.original_config:
             # No changes, just close the window
-            self.on_close()
-            self.destroy()
+            self.__close()
             return False
 
         def __confirmation_dialog_response(dialog, result) -> None:
             response_id = dialog.choose_finish(result)
             if response_id == 0:  # Save
                 self.on_save_settings(self.config)  # Call the provided save method
-                self.on_close()
-                self.destroy()
+                self.__close()
             elif response_id == 1:  # Discard
-                self.on_close()
-                self.destroy()
+                self.__close()
             elif response_id == 2:  # Keep editing
                 pass
 
@@ -679,11 +696,11 @@ class BreakItem(Gtk.Box):
     def update_break_name(self) -> None:
         self.lbl_name.set_label(_(self.break_config["name"]))
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_properties_clicked(self, button) -> None:
         self.on_properties(self)
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_delete_clicked(self, button) -> None:
         self.on_delete(self)
 
@@ -748,20 +765,20 @@ class PluginItem(Gtk.Box):
         if plugin_config["icon"]:
             self.img_plugin_icon.set_from_file(plugin_config["icon"])
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_switch_enable_activated(self, switch, _pspec) -> None:
         # The switch of a mandatory plugin is always on, which must not overwrite
         # the user's saved choice.
         if not self.mandatory:
             self.on_plugin_enabled_changed(self.switch_enable.get_active())
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_disable_errored(self, button) -> None:
         """Permanently disable errored plugin."""
         self.btn_disable_errored.set_sensitive(False)
         self.switch_enable.set_active(False)
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_properties_clicked(self, button) -> None:
         if not self.plugin_config["error"] and self.plugin_config["settings"]:
             self.on_properties()
@@ -862,7 +879,7 @@ class PluginSettingsDialog(Gtk.Window):
             self.property_controls.append({"key": setting["id"], "box": box})
             self.box_settings.append(box)
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_window_delete(self, *args) -> None:
         """Event handler for Properties dialog close action."""
         new_settings = {}
@@ -976,23 +993,23 @@ class BreakSettingsDialog(Gtk.Window):
             self.switch_override_plugins, self.switch_override_plugins.get_active()
         )
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_switch_override_interval_activate(self, switch_button, state) -> None:
         """switch_override_interval state change event handler."""
         self.spin_interval.set_sensitive(state)
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_switch_override_duration_activate(self, switch_button, state) -> None:
         """switch_override_duration state change event handler."""
         self.spin_duration.set_sensitive(state)
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_switch_override_plugins_activate(self, switch_button, state) -> None:
         """switch_override_plugins state change event handler."""
         for chk_box in self.plugin_check_buttons.values():
             chk_box.set_sensitive(state)
 
-    @Gtk.Template.Callback()
+    @template_callback
     def select_image(self, button) -> None:
         """Show a file chooser dialog and let the user to select an image."""
         dialog = Gtk.FileDialog()
@@ -1030,7 +1047,7 @@ class BreakSettingsDialog(Gtk.Window):
             self.new_break_config.pop("image", None)
             self.btn_image.set_icon_name("gtk-missing-image")
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_window_delete(self, *args) -> None:
         """Event handler for Properties dialog close action."""
         break_name = self.txt_break.get_text().strip()
@@ -1082,12 +1099,12 @@ class NewBreakDialog(Gtk.Window):
 
         self.on_add = on_add
 
-    @Gtk.Template.Callback()
+    @template_callback
     def discard(self, button) -> None:
         """Close the dialog."""
         self.destroy()
 
-    @Gtk.Template.Callback()
+    @template_callback
     def save(self, button) -> None:
         """Event handler for Properties dialog close action."""
         break_config = {"name": self.txt_break.get_text().strip()}
@@ -1095,7 +1112,7 @@ class NewBreakDialog(Gtk.Window):
         self.on_add(break_config, self.cmb_type.get_active() == 0)
         self.destroy()
 
-    @Gtk.Template.Callback()
+    @template_callback
     def on_window_delete(self, *args) -> None:
         """Event handler for dialog close action."""
         self.destroy()
