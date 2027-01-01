@@ -242,7 +242,7 @@ class BreakScreen:
                     LayerShell.set_anchor(window, edge, True)
                     LayerShell.set_margin(window, edge, 0)
 
-                # Optional but useful for a break screen
+                # Kebab case is commonly used for namespaces, so we do the same.
                 LayerShell.set_namespace(window, "safeeyes-break")
                 # Exclusive keyboard focus while the break is active
                 LayerShell.set_keyboard_mode(window, LayerShell.KeyboardMode.EXCLUSIVE)
