@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "POT-Creation-Date: \n"
-"PO-Revision-Date: 2026-11-16 14:53+0000\n"
+"PO-Revision-Date: 2027-01-01 16:14+0000\n"
 "Last-Translator: Sketch6580 <sketch6580@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
 "projects/safe-eyes/translations/zh_Hans/>\n"
@@ -15,7 +15,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.12.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 # Short break
 msgid "Gently close your eyes"
@@ -99,15 +99,15 @@ msgstr "显示“关于”对话框"
 
 # Commandline arg description
 msgid "disable the currently running Safe Eyes instance"
-msgstr "暂停当前正在运行的Safe Eyes"
+msgstr "禁用当前正在运行的 Safe Eyes 实例"
 
 # Commandline arg description
 msgid "enable the currently running Safe Eyes instance"
-msgstr "恢复当前正在运行的Safe Eyes"
+msgstr "启用当前正在运行的 Safe Eyes 实例"
 
 # Commandline arg description
 msgid "quit the running Safe Eyes instance and exit"
-msgstr "退出Safe Eyes"
+msgstr "退出正在运行的 Safe Eyes 实例并退出"
 
 # Commandline arg description
 msgid "show the settings dialog"
@@ -115,11 +115,11 @@ msgstr "显示“设置”对话框"
 
 # Commandline arg description
 msgid "start Safe Eyes in debug mode"
-msgstr "以调试模式运行Safe Eyes"
+msgstr "以调试模式启动 Safe Eyes"
 
 # Commandline arg description
 msgid "print the status of running Safe Eyes instance and exit"
-msgstr "显示Safe Eyes运行状态后退出"
+msgstr "打印正在运行的 Safe Eyes 实例的状态并退出"
 
 # Status message
 msgid "Safe Eyes is not running"
@@ -148,7 +148,7 @@ msgstr "贡献者列表"
 
 # About dialog
 msgid "Help us translate this app"
-msgstr "帮助我们翻译这个软件"
+msgstr "帮助我们翻译此应用"
 
 # Break screen
 msgid "Skip"
@@ -298,7 +298,7 @@ msgstr "插件不支持 %s 桌面环境"
 # Settings dialog
 #, python-format
 msgid "Please install the Python module '%s'"
-msgstr "请安装Python模块“%s\""
+msgstr "请安装 Python 模块“%s”"
 
 # Settings dialog
 #, python-format
@@ -324,7 +324,7 @@ msgstr "移除"
 
 # Settings dialog
 msgid "Discard"
-msgstr "放弃"
+msgstr "丢弃"
 
 # Settings dialog
 msgid "Save"
@@ -376,11 +376,11 @@ msgstr "健康统计"
 
 # plugin/healthstats
 msgid "Show statistics based on how you use Safe Eyes"
-msgstr "统计数据取决于您如何使用Safe Eyes"
+msgstr "根据您使用 Safe Eyes 的情况显示统计数据"
 
 # plugin/healthstats
 msgid "Statistics reset interval (cron expression)"
-msgstr "重置统计数据的时间 (cron expr)"
+msgstr "统计数据重置间隔（cron 表达式）"
 
 # plugin/notification
 msgid "Notification"
@@ -450,15 +450,15 @@ msgstr "在通知区域显示托盘图标"
 
 #: plugins/trayicon
 msgid "Show next break time in tray icon tooltip"
-msgstr ""
+msgstr "在托盘图标工具提示中显示下一次休息时间"
 
 #: plugins/trayicon
 msgid "Show only long break time in tray icon tooltip"
-msgstr ""
+msgstr "在托盘图标工具提示中仅显示长休息时间"
 
 #: plugins/trayicon
 msgid "Allow disabling Safe Eyes"
-msgstr "允许暂停Safe Eyes"
+msgstr "允许禁用 Safe Eyes"
 
 #: plugins/trayicon
 msgid "About"
@@ -466,20 +466,20 @@ msgstr "关于"
 
 #: plugins/trayicon
 msgid "Disable Safe Eyes"
-msgstr "暂停 Safe Eyes"
+msgstr "禁用 Safe Eyes"
 
 #: plugins/trayicon
 #, python-format
 msgid "Disabled until %s"
-msgstr "暂停，直到 %s"
+msgstr "已禁用，直到 %s"
 
 #: plugins/trayicon
 msgid "Disabled until restart"
-msgstr "暂停，直到重启"
+msgstr "已禁用，直到重启"
 
 #: plugins/trayicon
 msgid "Enable Safe Eyes"
-msgstr "恢复 Safe Eyes"
+msgstr "启用 Safe Eyes"
 
 #: plugins/trayicon
 #, python-format
@@ -518,7 +518,7 @@ msgstr "立即休息"
 
 #: plugins/trayicon
 msgid "Any break"
-msgstr "下一个休息"
+msgstr "任何休息"
 
 #: plugins/trayicon
 msgid "Short break"
@@ -542,7 +542,7 @@ msgstr "媒体控制"
 
 # plugin/mediacontrol
 msgid "Pause media players from the break screen"
-msgstr "休息时暂停媒体播放"
+msgstr "从休息屏幕暂停媒体播放器"
 
 # plugin/mediacontrol
 msgid "Pause media"
@@ -550,7 +550,7 @@ msgstr "暂停媒体"
 
 # plugin/limitconsecutiveskipping
 msgid "Limit Consecutive Skipping"
-msgstr "连续跳过限制"
+msgstr "限制连续跳过次数"
 
 # plugin/limitconsecutiveskipping
 msgid "How many skips or postpones are allowed in a row"
@@ -558,12 +558,12 @@ msgstr "允许连续跳过或推迟的次数"
 
 # plugin/limitconsecutiveskipping
 msgid "Limit how many breaks can be skipped or postponed in a row"
-msgstr "限制连续跳过或推迟的次数"
+msgstr "限制连续可以跳过或推迟的休息次数"
 
 # plugin/limitconsecutiveskipping
 #, python-format
 msgid "Skipped or postponed %(num)d/%(allowed)d breaks in a row"
-msgstr "连续跳过或推迟休息 %(num)d/%(allowed)d 次"
+msgstr "已连续跳过或推迟 %(num)d/%(allowed)d 次休息"
 
 # safeeyes/platform/io.github.slgobinath.SafeEyes.desktop
 msgid "RSI Prevention"
@@ -583,7 +583,7 @@ msgstr "下次休息在 %(short)s/%(long)s"
 
 #, python-format
 msgid "The required plugin '%s' is missing dependencies!"
-msgstr "所需插件 '%s' 缺少依赖项！"
+msgstr "所需插件“%s”缺少依赖项！"
 
 msgid ""
 "Please install the dependencies or disable the plugin. To hide this message, "
@@ -594,7 +594,7 @@ msgid "Click here for more information"
 msgstr "点击此处了解更多信息"
 
 msgid "Disable plugin temporarily"
-msgstr "临时禁用插件"
+msgstr "暂时禁用插件"
 
 msgid "Disable permanently"
 msgstr "永久禁用"
@@ -606,9 +606,7 @@ msgstr "许可："
 msgid ""
 "Old stylesheet found at '%(old)s', ignoring. For custom styles, create a new "
 "stylesheet in '%(new)s' instead."
-msgstr ""
-"在 '%(old)s' 发现旧版样式表，已忽略。若需自定义样式，请在 '%(new)s' 创建新版"
-"样式表。"
+msgstr "在“%(old)s”发现旧样式表，已忽略。如需自定义样式，请在“%(new)s”创建新样式表。"
 
 msgid "Customizing the postpone and skip shortcuts does not work on Wayland."
 msgstr "自定义推迟和跳过快捷键在 Wayland 上不起作用。"
@@ -663,33 +661,35 @@ msgid "Cancel"
 msgstr "取消"
 
 msgid "Managed automatically for this desktop env."
-msgstr ""
+msgstr "为此桌面环境自动管理。"
 
 msgid "Safe Eyes wants to run in the background."
-msgstr ""
+msgstr "Safe Eyes 想要在后台运行。"
 
 msgid "Startup"
-msgstr ""
+msgstr "启动"
 
 msgid "Automatically start on login"
-msgstr ""
+msgstr "登录时自动启动"
 
 msgid "Request autostart"
-msgstr ""
+msgstr "请求自动启动"
 
 msgid "Disable autostart"
-msgstr ""
+msgstr "禁用自动启动"
 
 msgid "Could not change autostart"
-msgstr ""
+msgstr "无法更改自动启动"
 
 msgid "Your desktop environment denied the request or does not support it."
-msgstr ""
+msgstr "您的桌面环境拒绝了该请求或不支持它。"
 
 msgid ""
 "Phosh does not support this. You can add or remove Safe Eyes in GNOME "
 "Tweaks, under Startup Applications."
 msgstr ""
+"Phosh 不支持此功能。您可以在 GNOME Tweaks 的启动应用程序下添加或移除 Safe "
+"Eyes。"
 
 #~ msgid "Show next break time in tray icon"
 #~ msgstr "在托盘图标中显示下次休息时间"
