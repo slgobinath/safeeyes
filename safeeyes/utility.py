@@ -18,6 +18,7 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 """This module contains utility functions for Safe Eyes and its plugins."""
 
+import enum
 import errno
 import hashlib
 import inspect
@@ -80,6 +81,7 @@ DESKTOP_ENVIRONMENT = None
 MOBILE_ENVIRONMENTS = ("phosh", "plasma-mobile", "sxmo")
 IS_WAYLAND = False
 IS_LAYER_SHELL_AVAILABLE = False
+LAYER_SHELL_SUPPORT_STATUS = None
 
 
 def get_resource_path(resource_name):
@@ -386,13 +388,28 @@ def is_wayland():
     return IS_WAYLAND
 
 
-def is_layer_shell_available():
-    """Determine is the compositor supports Layer Shell extension."""
+class LayerShellStatus(enum.Enum):
+    AVAILABLE = enum.auto()
+    NOT_WAYLAND = enum.auto()
+    NOT_INSTALLED = enum.auto()
+    NOT_SUPPORTED = enum.auto()
+
+    def is_available(self):
+        return self == LayerShellStatus.AVAILABLE
+
+
+def layer_shell_support_status():
+    """Determine the compositor supports Layer Shell extension status."""
     global IS_LAYER_SHELL_AVAILABLE
+    global LAYER_SHELL_SUPPORT_STATUS
+
+    if LAYER_SHELL_SUPPORT_STATUS:
+        return LAYER_SHELL_SUPPORT_STATUS
 
     if not is_wayland():
         IS_LAYER_SHELL_AVAILABLE = False
-        return IS_LAYER_SHELL_AVAILABLE
+        LAYER_SHELL_SUPPORT_STATUS = LayerShellStatus.NOT_WAYLAND
+        return LAYER_SHELL_SUPPORT_STATUS
 
     try:
         gi.require_version("Gtk4LayerShell", "1.0")
@@ -400,19 +417,27 @@ def is_layer_shell_available():
     except (ValueError, ImportError):
         logging.info("gtk4-layer-shell not available; layer-shell support is disabled")
         IS_LAYER_SHELL_AVAILABLE = False
-        return IS_LAYER_SHELL_AVAILABLE
+        LAYER_SHELL_SUPPORT_STATUS = LayerShellStatus.NOT_INSTALLED
+        return LAYER_SHELL_SUPPORT_STATUS
 
-    IS_LAYER_SHELL_AVAILABLE = Gtk4LayerShell.is_supported()
-
-    if IS_LAYER_SHELL_AVAILABLE:
+    if Gtk4LayerShell.is_supported():
         logging.info("Layer-shell support is enabled")
-    else:
-        logging.info(
-            "The compositor does not support wlr-layer-shell-unstable-v1;"
-            " layer-shell support is disabled"
-        )
+        IS_LAYER_SHELL_AVAILABLE = True
+        LAYER_SHELL_SUPPORT_STATUS = LayerShellStatus.AVAILABLE
+        return LAYER_SHELL_SUPPORT_STATUS
 
-    return IS_LAYER_SHELL_AVAILABLE
+    logging.info(
+        "The compositor does not support wlr-layer-shell-unstable-v1;"
+        " layer-shell support is disabled"
+    )
+    IS_LAYER_SHELL_AVAILABLE = False
+    LAYER_SHELL_SUPPORT_STATUS = LayerShellStatus.NOT_SUPPORTED
+    return LAYER_SHELL_SUPPORT_STATUS
+
+
+def is_layer_shell_available():
+    """Determine is the compositor supports Layer Shell extension."""
+    return layer_shell_support_status().is_available()
 
 
 def is_flatpak() -> bool:

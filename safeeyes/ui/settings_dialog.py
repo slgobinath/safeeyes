@@ -205,6 +205,24 @@ class SettingsDialog(Gtk.ApplicationWindow):
         )
         self.switch_use_layer_shell.set_active(config.get("use_layer_shell"))
         self.switch_use_layer_shell.set_sensitive(utility.is_layer_shell_available())
+        match utility.layer_shell_support_status():
+            case utility.LayerShellStatus.AVAILABLE:
+                self.switch_use_layer_shell.set_tooltip_text(None)
+            case utility.LayerShellStatus.NOT_WAYLAND:
+                self.switch_use_layer_shell.set_tooltip_text(
+                    _("Layer shell requires a Wayland session.")
+                )
+            case utility.LayerShellStatus.NOT_INSTALLED:
+                self.switch_use_layer_shell.set_tooltip_text(
+                    _("Install the gtk4-layer-shell package to enable this option.")
+                )
+            case utility.LayerShellStatus.NOT_SUPPORTED:
+                self.switch_use_layer_shell.set_tooltip_text(
+                    _(
+                        "Your Wayland compositor does not support"
+                        " the layer shell protocol."
+                    )
+                )
         self.switch_persist.set_active(config.get("persist_state"))
 
         self.info_bar_long_break.hide()
