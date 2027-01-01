@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "POT-Creation-Date: \n"
-"PO-Revision-Date: 2026-08-15 19:51+0000\n"
-"Last-Translator: Pavel Borecki <pavel.borecki@gmail.com>\n"
+"PO-Revision-Date: 2027-01-01 16:14+0000\n"
+"Last-Translator: vikdevelop <vikdevelop@proton.me>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/safe-eyes/"
 "translations/cs/>\n"
 "Language: cs\n"
@@ -15,7 +15,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=((n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.9.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 # Short break
 msgid "Gently close your eyes"
@@ -455,11 +455,11 @@ msgstr "Zobrazovat ikonu v systémové oblasti"
 
 #: plugins/trayicon
 msgid "Show next break time in tray icon tooltip"
-msgstr ""
+msgstr "Zobrazit další odpočinkový čas v ikoně popisku nástroje"
 
 #: plugins/trayicon
 msgid "Show only long break time in tray icon tooltip"
-msgstr ""
+msgstr "Zobrazit jen dlouhý odpočinkový čas v ikoně popisku nástroje"
 
 #: plugins/trayicon
 msgid "Allow disabling Safe Eyes"
@@ -663,48 +663,50 @@ msgid "Fade in duration (in milliseconds)"
 msgstr "Doba ztmavování (v milisekundách)"
 
 msgid "Keep editing"
-msgstr ""
+msgstr "Ponechat úpravy"
 
 msgid "There are unsaved changes. Do you want to save them?"
-msgstr ""
+msgstr "Jsou tu neuložené změny. Chcete je uložit?"
 
 msgid "OK"
-msgstr ""
+msgstr "OK"
 
 msgid "Apply"
-msgstr ""
+msgstr "Použít"
 
 msgid "Cancel"
-msgstr ""
+msgstr "Zrušit"
 
 msgid "Managed automatically for this desktop env."
-msgstr ""
+msgstr "Spravováno automaticky pro tuto desktopovou proměnnou."
 
 msgid "Safe Eyes wants to run in the background."
-msgstr ""
+msgstr "Safe Eyes potřebuje být spuštěn na pozadí."
 
 msgid "Startup"
-msgstr ""
+msgstr "Automatické spuštění"
 
 msgid "Automatically start on login"
-msgstr ""
+msgstr "Automaticky spustit po přihlášení"
 
 msgid "Request autostart"
-msgstr ""
+msgstr "Požádat automatické spuštění"
 
 msgid "Disable autostart"
-msgstr ""
+msgstr "Zakázat automatické spuštění"
 
 msgid "Could not change autostart"
-msgstr ""
+msgstr "Nezdařilo se změnit automatické spouštění"
 
 msgid "Your desktop environment denied the request or does not support it."
-msgstr ""
+msgstr "Vaše desktopové prostředí zamítlo daný požadavek nebo jej nepodporuje."
 
 msgid ""
 "Phosh does not support this. You can add or remove Safe Eyes in GNOME "
 "Tweaks, under Startup Applications."
 msgstr ""
+"Phosh tohle nepodporuje. Můžete přidat nebo odstranit Safe Eyes v GNOME "
+"Tweaks, v sekci Aplikací po spuštění."
 
 #~ msgid "Show next break time in tray icon"
 #~ msgstr "Zobrazit čas příští přestávky v systémové oblasti"
