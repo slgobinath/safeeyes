@@ -399,7 +399,7 @@ class LayerShellStatus(enum.Enum):
 
 
 def layer_shell_support_status():
-    """Determine the compositor supports Layer Shell extension status."""
+    """Determine the compositor's layer shell extension support status."""
     global IS_LAYER_SHELL_AVAILABLE
     global LAYER_SHELL_SUPPORT_STATUS
 
