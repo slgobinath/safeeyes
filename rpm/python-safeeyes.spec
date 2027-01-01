@@ -60,6 +60,8 @@ Requires: (ffmpeg-free or pipewire-utils)
 Requires: python3-pywayland
 # for healthstats plugin (optional)
 Recommends: python3-croniter
+# for detecting screen sharing in the donotdisturb plugin (optional)
+Recommends: pipewire-utils
 
 %description -n python3-safeeyes %_description
 

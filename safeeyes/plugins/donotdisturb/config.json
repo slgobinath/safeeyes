@@ -1,8 +1,8 @@
 {
     "meta": {
         "name": "Do Not Disturb",
-        "description": "Skip break if the active window is in fullscreen mode",
-        "version": "0.0.3"
+        "description": "Skip breaks if the active window is in fullscreen mode or the screen is being shared",
+        "version": "0.0.4"
     },
     "dependencies": {
         "python_modules": [],
@@ -34,6 +34,12 @@
             "label": "Do not disturb while on battery",
             "type": "BOOL",
             "default": false
+        },
+        {
+            "id": "while_screen_sharing",
+            "label": "Do not disturb while sharing the screen (Wayland only, requires PipeWire)",
+            "type": "BOOL",
+            "default": true
         }
     ],
     "break_override_allowed": true

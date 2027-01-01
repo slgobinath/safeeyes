@@ -28,11 +28,14 @@ gi.require_version("Gio", "2.0")
 from gi.repository import Gio
 from safeeyes import utility
 
+from .screenshare import is_screen_shared
+
 context = None
 skip_break_window_classes: list[str] = []
 take_break_window_classes: list[str] = []
 unfullscreen_allowed = True
 dnd_while_on_battery = False
+dnd_while_screen_sharing = True
 
 
 def is_active_window_skipped_wayland(pre_break):
@@ -49,6 +52,9 @@ def is_active_window_skipped_wayland(pre_break):
                 "Could not find wlrctl needed to detect fullscreen under wayland"
             )
             return False
+    except FileNotFoundError:
+        # The plugin also loads without wlrctl, to detect screen sharing
+        logging.info("Could not find wlrctl needed to detect fullscreen under wayland")
     except subprocess.CalledProcessError:
         logging.warning("Error in finding full-screen application")
     return False
@@ -240,6 +246,7 @@ def init(ctx, safeeyes_config, plugin_config):
     global take_break_window_classes
     global unfullscreen_allowed
     global dnd_while_on_battery
+    global dnd_while_screen_sharing
     logging.debug("Initialize Skip Fullscreen plugin")
     context = ctx
     skip_break_window_classes = _normalize_window_classes(
@@ -250,6 +257,7 @@ def init(ctx, safeeyes_config, plugin_config):
     )
     unfullscreen_allowed = plugin_config["unfullscreen"]
     dnd_while_on_battery = plugin_config["while_on_battery"]
+    dnd_while_screen_sharing = plugin_config["while_screen_sharing"]
 
 
 def _normalize_window_classes(classes_as_str: str):
@@ -268,6 +276,8 @@ def __should_skip_break(pre_break: bool) -> bool:
         skip_break = is_active_window_skipped_xorg(pre_break)
     if dnd_while_on_battery and not skip_break:
         skip_break = is_on_battery()
+    if dnd_while_screen_sharing and utility.IS_WAYLAND and not skip_break:
+        skip_break = is_screen_shared()
 
     if skip_break:
         logging.info("Skipping break due to donotdisturb")

@@ -17,21 +17,39 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 from safeeyes import utility
+from safeeyes.model import PluginDependency
 from safeeyes.translations import translate as _
 
 
 def validate(plugin_config, plugin_settings):
-    command = None
-    if utility.IS_WAYLAND:
-        if (
-            utility.DESKTOP_ENVIRONMENT == "gnome"
-            or utility.DESKTOP_ENVIRONMENT == "kde"
-        ):
-            return None
-        command = "wlrctl"
-    else:
+    """The plugin is useful with either of the tools, so only fail without both."""
+    if (
+        _needs_wlrctl()
+        and not utility.command_exist("wlrctl")
+        and not utility.command_exist("pw-dump")
+    ):
+        return optional_dependencies_hint(plugin_config, plugin_settings)
+    return None
+
+
+def optional_dependencies_hint(plugin_config, plugin_settings):
+    """Tell which missing tools would make the plugin detect more."""
+    hints = []
+    if _needs_wlrctl() and not utility.command_exist("wlrctl"):
+        hints.append(_("Install '%s' to detect fullscreen windows.") % "wlrctl")
+    if (
+        utility.IS_WAYLAND
+        and plugin_settings.get("while_screen_sharing", True)
+        and not utility.command_exist("pw-dump")
+    ):
+        hints.append(_("Install '%s' to detect screen sharing.") % "pw-dump")
+    if not hints:
         return None
-    if not utility.command_exist(command):
-        return _("Please install the command-line tool '%s'") % command
-    else:
-        return None
+    return PluginDependency(
+        message=" ".join(hints),
+        link="https://github.com/slgobinath/safeeyes/wiki/How-to-install-dependencies-of-the-Do-Not-Disturb-plugin",
+    )
+
+
+def _needs_wlrctl():
+    return utility.IS_WAYLAND and utility.DESKTOP_ENVIRONMENT not in ("gnome", "kde")
