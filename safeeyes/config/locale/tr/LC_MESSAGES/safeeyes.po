@@ -418,6 +418,10 @@ msgid "Minimum seconds to skip without screensaver"
 msgstr "Ekran koruyucusuz geçecek minimum saniye"
 
 # plugin/screensaver
+msgid "Also lock the screen after short breaks"
+msgstr ""
+
+# plugin/screensaver
 msgid "Lock screen"
 msgstr "Ekranı kilitle"
 

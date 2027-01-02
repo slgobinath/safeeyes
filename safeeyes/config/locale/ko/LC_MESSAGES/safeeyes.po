@@ -415,6 +415,10 @@ msgid "Minimum seconds to skip without screensaver"
 msgstr "화면 보호기 없이 넘길 최소 초단위 시간"
 
 # plugin/screensaver
+msgid "Also lock the screen after short breaks"
+msgstr ""
+
+# plugin/screensaver
 msgid "Lock screen"
 msgstr "화면 잠금"
 

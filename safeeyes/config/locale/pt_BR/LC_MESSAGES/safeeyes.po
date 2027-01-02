@@ -422,6 +422,10 @@ msgid "Minimum seconds to skip without screensaver"
 msgstr "Segundos mínimos para pular sem a proteção de tela"
 
 # plugin/screensaver
+msgid "Also lock the screen after short breaks"
+msgstr ""
+
+# plugin/screensaver
 msgid "Lock screen"
 msgstr "Bloquear a tela"
 

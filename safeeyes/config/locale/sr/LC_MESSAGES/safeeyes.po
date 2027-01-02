@@ -422,6 +422,10 @@ msgid "Minimum seconds to skip without screensaver"
 msgstr "Најмањи број секунди за прескакање без чувара екрана"
 
 # plugin/screensaver
+msgid "Also lock the screen after short breaks"
+msgstr ""
+
+# plugin/screensaver
 msgid "Lock screen"
 msgstr "Закључајте екран"
 

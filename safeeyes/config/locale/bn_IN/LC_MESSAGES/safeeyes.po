@@ -418,6 +418,10 @@ msgid "Minimum seconds to skip without screensaver"
 msgstr "স্ক্রিনসেভার ছাড়া বাদ দেয়ার ন্যূনতম সময় (সেকেন্ডে)"
 
 # plugin/screensaver
+msgid "Also lock the screen after short breaks"
+msgstr ""
+
+# plugin/screensaver
 msgid "Lock screen"
 msgstr "স্ক্রিন লক করুন"
 

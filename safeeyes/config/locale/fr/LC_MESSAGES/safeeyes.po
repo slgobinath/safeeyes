@@ -424,6 +424,10 @@ msgid "Minimum seconds to skip without screensaver"
 msgstr "Durée minimale en secondes pour ignorer sans économiseur d’écran"
 
 # plugin/screensaver
+msgid "Also lock the screen after short breaks"
+msgstr ""
+
+# plugin/screensaver
 msgid "Lock screen"
 msgstr "Verrouiller l’écran"
 

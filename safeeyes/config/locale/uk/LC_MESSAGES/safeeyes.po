@@ -419,6 +419,10 @@ msgid "Minimum seconds to skip without screensaver"
 msgstr "Мінімальний час (в секундах) для скасування запуску заставки"
 
 # plugin/screensaver
+msgid "Also lock the screen after short breaks"
+msgstr ""
+
+# plugin/screensaver
 msgid "Lock screen"
 msgstr "Екран блокування"
 

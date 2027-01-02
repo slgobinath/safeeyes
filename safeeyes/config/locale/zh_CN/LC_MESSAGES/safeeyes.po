@@ -417,6 +417,10 @@ msgid "Minimum seconds to skip without screensaver"
 msgstr "无屏保时允许跳过的最短时间（秒）"
 
 # plugin/screensaver
+msgid "Also lock the screen after short breaks"
+msgstr ""
+
+# plugin/screensaver
 msgid "Lock screen"
 msgstr "锁屏"
 
@@ -606,7 +610,8 @@ msgstr "许可："
 msgid ""
 "Old stylesheet found at '%(old)s', ignoring. For custom styles, create a new "
 "stylesheet in '%(new)s' instead."
-msgstr "在“%(old)s”发现旧样式表，已忽略。如需自定义样式，请在“%(new)s”创建新样式表。"
+msgstr ""
+"在“%(old)s”发现旧样式表，已忽略。如需自定义样式，请在“%(new)s”创建新样式表。"
 
 msgid "Customizing the postpone and skip shortcuts does not work on Wayland."
 msgstr "自定义推迟和跳过快捷键在 Wayland 上不起作用。"

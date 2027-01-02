@@ -419,6 +419,10 @@ msgid "Minimum seconds to skip without screensaver"
 msgstr "Minimalt antall sekunder å hoppe over uten skjermsparer"
 
 # plugin/screensaver
+msgid "Also lock the screen after short breaks"
+msgstr ""
+
+# plugin/screensaver
 msgid "Lock screen"
 msgstr "Lås skjerm"
 

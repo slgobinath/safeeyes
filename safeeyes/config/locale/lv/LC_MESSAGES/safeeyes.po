@@ -341,6 +341,10 @@ msgstr ""
 msgid "Minimum seconds to skip without screensaver"
 msgstr "Mazākais laiks (s), ko izlaist bez ekrāna saudzētāja"
 
+# plugin/screensaver
+msgid "Also lock the screen after short breaks"
+msgstr ""
+
 msgid "Lock screen"
 msgstr "Aizslēgt ekrānu"
 

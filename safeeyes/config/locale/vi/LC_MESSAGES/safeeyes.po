@@ -418,6 +418,10 @@ msgid "Minimum seconds to skip without screensaver"
 msgstr "Số giây thối thiểu để bỏ qua mà không có màn hình chờ"
 
 # plugin/screensaver
+msgid "Also lock the screen after short breaks"
+msgstr ""
+
+# plugin/screensaver
 msgid "Lock screen"
 msgstr "Khóa màn hình"
 

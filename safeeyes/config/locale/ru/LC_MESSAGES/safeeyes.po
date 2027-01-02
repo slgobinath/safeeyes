@@ -421,6 +421,10 @@ msgid "Minimum seconds to skip without screensaver"
 msgstr "Минимальное время (в секундах) для пропуска активации хранителя экрана"
 
 # plugin/screensaver
+msgid "Also lock the screen after short breaks"
+msgstr ""
+
+# plugin/screensaver
 msgid "Lock screen"
 msgstr "Заблокировать экран"
 

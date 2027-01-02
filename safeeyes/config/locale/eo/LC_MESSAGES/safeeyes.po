@@ -417,6 +417,10 @@ msgid "Minimum seconds to skip without screensaver"
 msgstr "Minimumaj sekundoj por preterpasi sen ekrankurteno"
 
 # plugin/screensaver
+msgid "Also lock the screen after short breaks"
+msgstr ""
+
+# plugin/screensaver
 msgid "Lock screen"
 msgstr "Ŝlosi ekranon"
 
