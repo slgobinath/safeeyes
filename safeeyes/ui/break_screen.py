@@ -72,6 +72,7 @@ class BreakScreen:
         self.show_postpone_button = False
         self._keyboard_lock_thread: typing.Optional[threading.Thread] = None
         self._keyboard_release_event = threading.Event()
+        self._interrupted_fullscreen_window: typing.Optional[tuple[int, bytes]] = None
         self.keyboard_regrab_delay = 5.0
         self.keyboard_regrab_interval = 1.0
 
@@ -159,6 +160,9 @@ class BreakScreen:
         # Destroy other windows if exists
         self.__destroy_all_screens()
 
+        if not self.context.is_wayland:
+            self.__restore_fullscreen_window_x11()
+
     def __show_break_screen(
         self,
         message: str,
@@ -167,8 +171,11 @@ class BreakScreen:
         tray_actions: list[TrayAction],
     ) -> None:
         """Show an empty break screen on all screens."""
-        # Lock the keyboard
+        # Capture any active fullscreen window before locking the keyboard or
+        # presenting the first break window on any monitor.
         if not self.context.is_wayland:
+            if not self.windows:
+                self.__capture_fullscreen_window_x11()
             self.__start_keyboard_lock_x11()
 
         display = Gdk.Display.get_default()
@@ -299,6 +306,106 @@ class BreakScreen:
         )
 
         self.x11_display.sync()
+
+    def __capture_fullscreen_window_x11(self) -> None:
+        """Remember the active X11 window XID if it is currently fullscreen."""
+        self._interrupted_fullscreen_window = None
+        if self.x11_display is None:
+            return
+
+        from Xlib import Xatom, error
+
+        try:
+            root_window = self.x11_display.screen().root
+            net_active_window = self.x11_display.intern_atom("_NET_ACTIVE_WINDOW")
+            active_prop = root_window.get_full_property(net_active_window, Xatom.WINDOW)
+            if active_prop is None or not active_prop.value:
+                return
+
+            active_xid = int(active_prop.value[0])
+            if active_xid == 0:
+                return
+
+            net_wm_state = self.x11_display.intern_atom("_NET_WM_STATE")
+            net_wm_state_fullscreen = self.x11_display.intern_atom(
+                "_NET_WM_STATE_FULLSCREEN"
+            )
+            active_window = self.x11_display.create_resource_object(
+                "window", active_xid
+            )
+            state_prop = active_window.get_full_property(net_wm_state, Xatom.ATOM)
+            if state_prop is not None and net_wm_state_fullscreen in state_prop.value:
+                token = os.urandom(16)
+                marker = self.x11_display.intern_atom("_SAFE_EYES_FULLSCREEN_TOKEN")
+                active_window.change_property(marker, Xatom.STRING, 8, token)
+                self.x11_display.flush()
+                self._interrupted_fullscreen_window = (active_xid, token)
+        except error.XError:
+            logging.debug("Failed to inspect active X11 window before break")
+
+    def __restore_fullscreen_window_x11(self) -> None:
+        """Restore fullscreen state on an interrupted X11 window if it lost it."""
+        captured = self._interrupted_fullscreen_window
+        self._interrupted_fullscreen_window = None
+
+        if captured is None or self.x11_display is None:
+            return
+        window_xid, token = captured
+
+        display = Gdk.Display.get_default()
+        if display is not None:
+            display.sync()
+
+        from Xlib import X, Xatom, error
+        import Xlib.protocol.event
+
+        try:
+            net_wm_state = self.x11_display.intern_atom("_NET_WM_STATE")
+            net_wm_state_fullscreen = self.x11_display.intern_atom(
+                "_NET_WM_STATE_FULLSCREEN"
+            )
+            window = self.x11_display.create_resource_object("window", window_xid)
+            marker = self.x11_display.intern_atom("_SAFE_EYES_FULLSCREEN_TOKEN")
+            prop = window.get_full_property(marker, Xatom.STRING)
+            if prop is None or prop.value != token:
+                return
+            window.delete_property(marker)
+            state_prop = window.get_full_property(net_wm_state, Xatom.ATOM)
+        except error.XError:
+            logging.debug(
+                "Interrupted fullscreen window %#x no longer exists",
+                window_xid,
+            )
+            return
+
+        if state_prop is not None and net_wm_state_fullscreen in state_prop.value:
+            return
+
+        root_window = self.x11_display.screen().root
+        try:
+            root_window.send_event(
+                Xlib.protocol.event.ClientMessage(
+                    window=window_xid,
+                    client_type=net_wm_state,
+                    data=(
+                        32,
+                        [
+                            1,  # _NET_WM_STATE_ADD
+                            net_wm_state_fullscreen,
+                            0,  # other property, must be 0
+                            1,  # source indication
+                            0,  # must be 0
+                        ],
+                    ),
+                ),
+                event_mask=X.SubstructureRedirectMask | X.SubstructureNotifyMask,
+            )
+            self.x11_display.sync()
+        except error.XError:
+            logging.debug(
+                "Failed to restore fullscreen state for window %#x",
+                window_xid,
+            )
 
     def release_keyboard(self) -> None:
         """Release the X11 keyboard grab and wait until it is released."""
