@@ -74,6 +74,7 @@ class BreakScreen:
         self._keyboard_release_event = threading.Event()
         self.keyboard_regrab_delay = 5.0
         self.keyboard_regrab_interval = 1.0
+        self.use_layer_shell = False
 
         if not self.context.is_wayland:
             import Xlib.display
@@ -106,6 +107,7 @@ class BreakScreen:
             "fade_in_break_screen_duration", 1500
         )
         self.strict_break = config.get("strict_break", False)
+        self.use_layer_shell = config.get("use_layer_shell", False)
 
     def skip_break(self) -> None:
         """Skip the break from the break screen."""
@@ -223,27 +225,57 @@ class BreakScreen:
             target_opacity = 0.9 if self.context.desktop == "kde" else 1.0
             window.configure_opacity(target_opacity, self.fade_in_break_screen)
 
-            window.present()
+            if self.use_layer_shell and self.context.is_layer_shell_available:
+                gi.require_version("Gtk4LayerShell", "1.0")
+                from gi.repository import Gtk4LayerShell as LayerShell
 
-            # Apparently this needs to run after present() (as of GTK 4.20)
-            # On Wayland, either work seems to work fine
-            # On X11, calling this before present() always fullscreens only on the
-            # focused monitor regardless
-            window.fullscreen_on_monitor(monitor)
+                # MUST be called before the window is realized / presented
+                LayerShell.init_for_window(window)
+
+                # Full-screen coverage of the chosen output
+                LayerShell.set_monitor(window, monitor)
+                LayerShell.set_layer(window, LayerShell.Layer.OVERLAY)
+                for edge in (
+                    LayerShell.Edge.LEFT,
+                    LayerShell.Edge.RIGHT,
+                    LayerShell.Edge.TOP,
+                    LayerShell.Edge.BOTTOM,
+                ):
+                    LayerShell.set_anchor(window, edge, True)
+                    LayerShell.set_margin(window, edge, 0)
+
+                # Kebab case is commonly used for namespaces, so we do the same.
+                LayerShell.set_namespace(window, "safeeyes-break")
+                # Exclusive keyboard focus while the break is active
+                LayerShell.set_keyboard_mode(window, LayerShell.KeyboardMode.EXCLUSIVE)
+                # Cover a whole screen including the space reserved for panels.
+                LayerShell.set_exclusive_zone(window, -1)
+
+                window.present()
+            else:
+                window.present()
+
+                # Apparently this needs to run after present() (as of GTK 4.20)
+                # On Wayland, either work seems to work fine
+                # On X11, calling this before present() always fullscreens only on the
+                # focused monitor regardless
+                window.fullscreen_on_monitor(monitor)
+
+                if not self.context.is_wayland:
+                    self.__window_set_keep_above_x11(window)
+
+                if self.context.is_wayland:
+                    # this may or may not be granted by the window system
+                    surface = window.get_surface()
+                    if surface is not None:
+                        typing.cast(Gdk.Toplevel, surface).inhibit_system_shortcuts(
+                            None
+                        )
 
             # this ensures that none of the buttons is in focus immediately
-            # otherwise, pressing space presses that button instead of triggering the
-            # shortcut
+            # otherwise, pressing space presses that button instead of triggering
+            #  the shortcut
             window.set_focus(None)
-
-            if not self.context.is_wayland:
-                self.__window_set_keep_above_x11(window)
-
-            if self.context.is_wayland:
-                # this may or may not be granted by the window system
-                surface = window.get_surface()
-                if surface is not None:
-                    typing.cast(Gdk.Toplevel, surface).inhibit_system_shortcuts(None)
 
             if self.fade_in_break_screen:
                 window.start_fade_in()

@@ -23,6 +23,8 @@ Recommends:
  python3-pywayland
 Suggests:
  xprintidle
+ gir1.2-gtk4layershell-1.0
+ libgtk4-layer-shell0
 Description: Prevent eye strain with Safe Eyes – an essential screen break reminder.
  Safe Eyes is a simple tool to remind you to take periodic breaks for your eyes. This is essential for anyone spending more time on the computer to avoid eye strain and other physical problems.
  .

@@ -139,6 +139,7 @@ Ensure to meet the following dependencies:
 - `python3-packaging`
 - `python3-xlib` (required on x11)
 - **Optional**: Either `python3-pywayland` (provides smartpause in Wayland) or `xprintidle` (provides smartpause in x11).
+- **Optional**: `gtk4-layer-shell` for the wayland compositors with `wlr-layer-shell-unstable-v1` support (Hyprland, Sway, COSMIC, niri, mangowm, Luciole).
 
 **To install Safe Eyes from PyPI:**
 

@@ -82,6 +82,7 @@ class SettingsDialog(Gtk.ApplicationWindow):
     switch_random_order: Gtk.Switch = Gtk.Template.Child()
     switch_postpone: Gtk.Switch = Gtk.Template.Child()
     switch_fade_in_break_screen: Gtk.Switch = Gtk.Template.Child()
+    switch_use_layer_shell: Gtk.Switch = Gtk.Template.Child()
     switch_persist: Gtk.Switch = Gtk.Template.Child()
     info_bar_long_break: Gtk.InfoBar = Gtk.Template.Child()
 
@@ -202,6 +203,26 @@ class SettingsDialog(Gtk.ApplicationWindow):
         self.switch_fade_in_break_screen.set_active(
             config.get("fade_in_break_screen", True)
         )
+        self.switch_use_layer_shell.set_active(config.get("use_layer_shell"))
+        self.switch_use_layer_shell.set_sensitive(utility.is_layer_shell_available())
+        match utility.layer_shell_support_status():
+            case utility.LayerShellStatus.AVAILABLE:
+                self.switch_use_layer_shell.set_tooltip_text(None)
+            case utility.LayerShellStatus.NOT_WAYLAND:
+                self.switch_use_layer_shell.set_tooltip_text(
+                    _("Layer shell requires a Wayland session.")
+                )
+            case utility.LayerShellStatus.NOT_INSTALLED:
+                self.switch_use_layer_shell.set_tooltip_text(
+                    _("Install the gtk4-layer-shell package to enable this option.")
+                )
+            case utility.LayerShellStatus.NOT_SUPPORTED:
+                self.switch_use_layer_shell.set_tooltip_text(
+                    _(
+                        "Your Wayland compositor does not support"
+                        " the layer shell protocol."
+                    )
+                )
         self.switch_persist.set_active(config.get("persist_state"))
 
         self.info_bar_long_break.hide()
@@ -541,6 +562,12 @@ class SettingsDialog(Gtk.ApplicationWindow):
                 "shortcut_disable_time",
                 self.spin_disable_keyboard_shortcut.get_value_as_int(),
             )
+            self._set_apply_sensitive()
+
+    @Gtk.Template.Callback()
+    def on_switch_use_layer_shell_activated(self, switch, _gparam) -> None:
+        if not self.initializing:
+            self.config.set("use_layer_shell", self.switch_use_layer_shell.get_active())
             self._set_apply_sensitive()
 
     @Gtk.Template.Callback()
