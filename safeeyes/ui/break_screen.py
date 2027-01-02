@@ -248,6 +248,8 @@ class BreakScreen:
                 LayerShell.set_namespace(window, "safeeyes-break")
                 # Exclusive keyboard focus while the break is active
                 LayerShell.set_keyboard_mode(window, LayerShell.KeyboardMode.EXCLUSIVE)
+                # Cover a whole screen including the space reserved for panels.
+                LayerShell.set_exclusive_zone(window, -1)
 
                 window.present()
             else:
