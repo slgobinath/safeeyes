@@ -26,7 +26,6 @@ def _load_gtk_layer_shell():
         except (OSError, ValueError):
             pass
         else:
-            print("layer shell loaded")
             break
 
 
