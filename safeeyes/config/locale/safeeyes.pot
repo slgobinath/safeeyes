@@ -413,11 +413,19 @@ msgid "Smart Pause"
 msgstr ""
 
 # plugin/smartpause
-msgid "Pause Safe Eyes if the system is idle"
+#~ msgid "Pause Safe Eyes if the system is idle"
+#~ msgstr ""
+
+# plugin/smartpause
+msgid "Pause the break countdown while you are away"
 msgstr ""
 
 # plugin/smartpause
-msgid "Minimum idle time to pause Safe Eyes (in seconds)"
+#~ msgid "Minimum idle time to pause Safe Eyes (in seconds)"
+#~ msgstr ""
+
+# plugin/smartpause
+msgid "Pause after being inactive for (in seconds)"
 msgstr ""
 
 # plugin/smartpause
@@ -425,7 +433,11 @@ msgid "Interpret idle time equivalent to upcoming break duration as a break"
 msgstr ""
 
 # plugin/smartpause
-msgid "Postpone the next break until the system becomes idle"
+#~ msgid "Postpone the next break until the system becomes idle"
+#~ msgstr ""
+
+# plugin/smartpause
+msgid "If you are active when a break is due, wait until you are inactive"
 msgstr ""
 
 #: plugins/trayicon
