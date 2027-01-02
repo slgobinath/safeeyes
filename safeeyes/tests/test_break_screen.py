@@ -443,7 +443,8 @@ def test_i3_x11_keeps_initially_tiled_client_unfullscreened(
 
 @pytest.mark.parametrize("reuse_xid", [False, True])
 def test_i3_x11_skips_restore_when_fullscreen_client_exits_during_break(
-    monkeypatch: pytest.MonkeyPatch, reuse_xid: bool,
+    monkeypatch: pytest.MonkeyPatch,
+    reuse_xid: bool,
 ) -> None:
     x11 = _FakeI3X11Display()
     client_xid = 0x1001
