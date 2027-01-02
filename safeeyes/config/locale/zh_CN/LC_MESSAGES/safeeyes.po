@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "POT-Creation-Date: \n"
-"PO-Revision-Date: 2027-01-01 16:14+0000\n"
+"PO-Revision-Date: 2027-01-02 03:20+0000\n"
 "Last-Translator: Sketch6580 <sketch6580@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
 "projects/safe-eyes/translations/zh_Hans/>\n"
@@ -307,7 +307,7 @@ msgstr "请安装命令行工具“%s”"
 
 # Settings dialog
 msgid "Invalid cron expression '%s'"
-msgstr "无效的 cron 正则表达式 '%s'"
+msgstr "无效的 cron 表达式“%s”"
 
 # Settings dialog
 #, python-format
@@ -402,11 +402,11 @@ msgstr "%s 秒后将进入一个长休息"
 
 # plugin/screensaver
 msgid "Screensaver"
-msgstr "屏保程序"
+msgstr "屏幕保护程序"
 
 # plugin/screensaver
 msgid "Lock the screen after long breaks by starting screensaver/screen-lock"
-msgstr "长时间休息后，通过启动屏幕保护程序/屏幕锁定来锁定屏幕"
+msgstr "在长时间休息后通过启动屏幕保护程序/屏幕锁定来锁定屏幕"
 
 # plugin/screensaver
 msgid "Custom screensaver or screen-lock command"
@@ -414,15 +414,15 @@ msgstr "自定义屏幕保护程序或屏幕锁定命令"
 
 # plugin/screensaver
 msgid "Minimum seconds to skip without screensaver"
-msgstr "无屏保时允许跳过的最短时间（秒）"
+msgstr "无屏幕保护程序时跳过的最短时间（秒）"
 
 # plugin/screensaver
 msgid "Also lock the screen after short breaks"
-msgstr ""
+msgstr "短休息后也要锁定屏幕"
 
 # plugin/screensaver
 msgid "Lock screen"
-msgstr "锁屏"
+msgstr "锁定屏幕"
 
 # plugin/smartpause
 msgid "Smart Pause"
@@ -434,7 +434,7 @@ msgstr "当系统空闲时暂停 Safe Eyes"
 
 # plugin/smartpause
 msgid "Minimum idle time to pause Safe Eyes (in seconds)"
-msgstr "暂停 Safe Eyes 的最短时间（秒）"
+msgstr "暂停 Safe Eyes 的最短空闲时间（秒）"
 
 # plugin/smartpause
 msgid "Interpret idle time equivalent to upcoming break duration as a break"
