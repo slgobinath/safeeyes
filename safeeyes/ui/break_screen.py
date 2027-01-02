@@ -261,11 +261,6 @@ class BreakScreen:
                 # focused monitor regardless
                 window.fullscreen_on_monitor(monitor)
 
-                # this ensures that none of the buttons is in focus immediately
-                # otherwise, pressing space presses that button instead of triggering
-                #  the shortcut
-                window.set_focus(None)
-
                 if not self.context.is_wayland:
                     self.__window_set_keep_above_x11(window)
 
@@ -276,6 +271,11 @@ class BreakScreen:
                         typing.cast(Gdk.Toplevel, surface).inhibit_system_shortcuts(
                             None
                         )
+
+            # this ensures that none of the buttons is in focus immediately
+            # otherwise, pressing space presses that button instead of triggering
+            #  the shortcut
+            window.set_focus(None)
 
             if self.fade_in_break_screen:
                 window.start_fade_in()
